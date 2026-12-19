@@ -9,7 +9,8 @@
 <link rel="icon" href="../wp-content/uploads/2018/07/cropped-IMG_20180725_125405-2-32x32.jpg">
 <style>
 .who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
-.who button{min-height:44px;padding:6px 16px}
+.who .b{min-height:44px;padding:6px 14px;display:inline-flex;align-items:center;text-decoration:none}
+.acts{display:flex;gap:8px;flex:none}
 h1{font-size:clamp(24px,4vw,32px)}
 .sub{margin:4px 0 16px;color:var(--mute)}
 nav{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:8px 0 20px}
@@ -35,6 +36,7 @@ nav button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 .card{border:1.5px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
 .card h2{font-size:20px}
+.card h2,.ch small,.rep td{overflow-wrap:anywhere}
 .ch{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;background:var(--zone);padding:12px 14px}
 .ch small{color:var(--mute);font-size:14px}
 table{width:100%;border-collapse:collapse}
@@ -47,7 +49,6 @@ td.n{font-variant-numeric:tabular-nums}
 .dlg{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px}
 .dlg.on{display:grid}
 .dlg>div{background:var(--bg);border-radius:14px;padding:20px;max-width:380px;width:100%}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 @media(max-width:700px){
  .cols{display:none}
  .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) 44px;grid-template-areas:"n n n x" "a b t t" "f f f f" "r r r r";background:var(--zone);border:0;border-radius:12px;margin-top:10px;padding:12px}
@@ -55,11 +56,43 @@ td.n{font-variant-numeric:tabular-nums}
  .ml{display:block;font-size:12px;color:var(--mute);font-weight:600}
  .tot{text-align:start}
  .sum b{font-size:22px}
- table{font-size:14px}th,td{padding:7px 8px}
+ .row .fl:empty{display:none}
+ .head{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .head .wide{grid-column:1/-1}
+ .sum{gap:8px}.sum div{padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+ .sum span{font-size:12px;line-height:1.35}
+ #add{width:100%}
+ /* Save stays within thumb reach while a long sheet is filled in */
+ .save{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:14px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+ .save .btns{margin:0}.save .b{flex:1 1 auto;padding-inline:12px}
+ .save .msg{margin:6px 0 0}.save .msg:empty{display:none}
+ .bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .bar .wide,.bar #wa{grid-column:1/-1}
+ .bar .b{padding-inline:8px}
+ .cf .btns{width:100%}.cf .b{flex:1}
+ /* Report: one compact block per worker instead of a wide table */
+ .rep thead{display:none}
+ .rep,.rep tbody{display:block}
+ .rep tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"w w w t" "a b f f" "r r r r";gap:4px 14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+ .rep td{border:0;padding:0}
+ .rep td:empty{display:none}
+ .rep td:nth-child(1){grid-area:w;font-weight:600}
+ .rep td:nth-child(2){grid-area:a}.rep td:nth-child(3){grid-area:b}
+ .rep td:nth-child(4){grid-area:t;font-size:18px}
+ .rep td:nth-child(5){grid-area:f;justify-self:end}
+ .rep td:nth-child(6){grid-area:r;color:var(--mute)}
+ .rep td:nth-child(2)::before{content:"Qty 1: ";color:var(--mute);font-size:13px}
+ .rep td:nth-child(3)::before{content:"Qty 2: ";color:var(--mute);font-size:13px}
+ .rep td:nth-child(4)::before{content:"Total ";color:var(--mute);font-size:13px}
 }
+@media(max-width:400px){
+ .rep tr{grid-template-areas:"w w w t" "a b b b" "f f f f" "r r r r"}
+ .rep td:nth-child(5){justify-self:start}
+}
+@media(max-width:350px){.head,.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:480px){.save{position:static}}
 @media(prefers-reduced-motion:no-preference){.b,.x{transition:background .15s}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -67,7 +100,7 @@ td.n{font-variant-numeric:tabular-nums}
 <a class="site" href="../index.htm">Back to website</a>
 </div></header>
 <main>
-<div class="who" id="who" hidden><span id="whoN"></span><button class="b" id="out">Log out</button></div>
+<div class="who" id="who" hidden><span id="whoN"></span><span class="acts"><a class="b" id="wAd" href="../warranty/admin.htm" hidden>Warranty</a><button class="b" id="out">Log out</button></span></div>
 <form id="login" class="login" hidden>
 <h1 style="font-size:24px">Employee Login</h1>
 <div><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
@@ -85,10 +118,10 @@ td.n{font-variant-numeric:tabular-nums}
 </nav>
 <section id="secE" class="sec on">
 <div class="head">
-<div><label for="dept">Department</label><input id="dept" list="dlDept" placeholder="e.g. Cutting"></div>
+<div class="wide"><label for="dept">Department</label><input id="dept" list="dlDept" placeholder="e.g. Cutting"></div>
 <div><label for="date">Date</label><input id="date" type="date"></div>
 <div><label for="time">Time</label><input id="time" type="time"></div>
-<div><label for="prod">Product</label><input id="prod" list="dlProd" placeholder="e.g. Bolt 10mm"></div>
+<div class="wide"><label for="prod">Product</label><input id="prod" list="dlProd" placeholder="e.g. Bolt 10mm"></div>
 </div>
 <div class="cols"><span>Worker name</span><span>Qty 1</span><span>Qty 2</span><span style="text-align:center">Total</span><span>Performance</span><span>Remark</span><span></span></div>
 <div id="rows"></div>
@@ -98,12 +131,14 @@ td.n{font-variant-numeric:tabular-nums}
 <div><span>Average per worker</span><b id="sA">0</b></div>
 <div><span>Below average</span><b id="sL">0</b></div>
 </div>
+<div class="save">
 <div class="btns">
 <button class="b p" id="save">Save</button>
-<button class="b" id="new">New blank sheet</button>
-<button class="b d" id="del" hidden>Delete this entry</button>
+<button class="b" id="new">New sheet</button>
+<button class="b d" id="del" hidden>Delete</button>
 </div>
 <div class="msg" id="msg" role="status"></div>
+</div>
 <p class="note">How performance is marked: each worker’s total is compared with the average of this sheet. More than 10% under is “Below average”, more than 10% over is “Above average”, and the highest total is “Best”.</p>
 </section>
 
@@ -111,10 +146,10 @@ td.n{font-variant-numeric:tabular-nums}
 <div class="bar">
 <div><label for="rDate">From date</label><input id="rDate" type="date"></div>
 <div><label for="rTo">To date</label><input id="rTo" type="date"></div>
-<div><label for="rDept">Department (leave empty for all)</label><input id="rDept" list="dlDept"></div>
+<div class="wide"><label for="rDept">Department (leave empty for all)</label><input id="rDept" list="dlDept"></div>
 <button class="b p" id="wa">Send on WhatsApp</button>
 <button class="b" id="copyAll">Copy report</button>
-<button class="b" id="xls">Download for Excel</button>
+<button class="b" id="xls">Download Excel</button>
 </div>
 <div class="msg" id="rMsg" role="status"></div>
 <div id="list"></div>
@@ -235,7 +270,7 @@ function drawList(){
   if(!L.length){$('list').innerHTML=`<p class="note" style="font-size:16px">${loaded?'No entries for these dates.':'Loading…'}</p>`;}
   else $('list').innerHTML=L.map(([id,e])=>{const F=flags(e.rows.map(r=>({n:r.n,a:String(r.a),b:String(r.b)})));
   return `<div class="card"><div class="ch"><h2>${esc(e.prod)}</h2><small>${esc(e.dept)} · ${esc(fmtD(e.date))} ${esc(e.time||'')}</small></div>
-<table class="stack"><thead><tr><th>Worker</th><th>Qty 1</th><th>Qty 2</th><th>Total</th><th>Performance</th><th>Remark</th></tr></thead><tbody>
+<table class="rep"><thead><tr><th>Worker</th><th>Qty 1</th><th>Qty 2</th><th>Total</th><th>Performance</th><th>Remark</th></tr></thead><tbody>
 ${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td><td class="n">${esc(r.a)}</td><td class="n">${esc(r.b)}</td><td class="n"><b>${r1(F.tots[i])}</b></td><td>${tagH(F.f[i])}</td><td>${esc(r.r)}</td></tr>`).join('')}
 </tbody></table>
 <div class="cf"><span>Total <b>${r1(F.sum)}</b> · Average <b>${r1(F.avg)}</b><br><small class="note">Saved by: ${esc(e.createdByName)}${e.updatedBy!==e.createdBy?' · Edited by: '+esc(e.updatedByName):''}</small></span><span class="btns" style="margin:0">${canEdit(e)?`<button class="b" data-open="${esc(id)}">Edit</button>`:''}${isOwner()?`<button class="b d" data-rm="${esc(id)}">Delete</button>`:''}</span></div></div>`}).join('');
@@ -291,6 +326,7 @@ function netErr(e){return String(e.code).includes('network')||e.code==='unavaila
 
 async function enter(user){
   me=await staffProfile(C,user.uid);
+  $('wAd').hidden=!isOwner();
   if(!me){show(false);$('who').hidden=false;$('whoN').textContent=user.email;say('lMsg','This login does not have access. Please contact the owner.','err');return}
   uid=user.uid;say('lMsg','');$('who').hidden=false;$('whoN').textContent=me.name+' · '+(isOwner()?'Owner':'Supervisor');
   try{const d=JSON.parse(localStorage.getItem(DK));if(d?.uid===uid&&Array.isArray(d.cur.rows))cur=d.cur}catch(e){}
