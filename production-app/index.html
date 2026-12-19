@@ -1,56 +1,37 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Employee Login – RACEKON</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<link rel="icon" href="../wp-content/uploads/2018/07/cropped-IMG_20180725_125405-2-32x32.jpg">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf7);--mute:light-dark(#4a5368,#9aa4bd);--zone:light-dark(#eef2ff,#131a2e);--line:light-dark(#d4dbf0,#24304f);--blue:#1240e0;--blue2:light-dark(#1240e0,#7d9bff);--red:light-dark(#c4122f,#ff7a8f);--redbg:light-dark(#ffe9ec,#3a1520);--grn:light-dark(#0b7a3b,#5fd98f);--grnbg:light-dark(#e3f6ea,#123323);--gold:light-dark(#8a5a00,#ffcf66);--goldbg:light-dark(#fff3d6,#3a2c0c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Space Grotesk","Noto Sans Devanagari",sans-serif;font-weight:600;line-height:1.05;margin:0}
-header{background:var(--blue);color:#fff;padding:18px 16px 0}
-header .in,main{max-width:1000px;margin:0 auto}
-h1{font-size:clamp(26px,5vw,38px)}
-header p{margin:4px 0 14px;opacity:.85;font-size:15px}
-nav{display:flex;gap:4px}
-nav button{background:transparent;color:#fff;border:0;border-radius:10px 10px 0 0;padding:12px 18px;font:600 16px Inter,"Noto Sans Devanagari",sans-serif;min-height:44px;cursor:pointer;opacity:.8}
-nav button[aria-selected=true]{background:var(--bg);color:var(--blue2);opacity:1}
-main{padding:16px}
-[hidden]{display:none!important}
-.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:14px}
-.who button{background:transparent;color:#fff;border:1px solid #fff8;border-radius:8px;min-height:44px;padding:6px 14px;font:600 14px Inter,"Noto Sans Devanagari",sans-serif;cursor:pointer}
-.login{max-width:400px;margin:24px auto;background:var(--zone);padding:20px;border-radius:14px;display:grid;gap:14px}
-.link{background:none;border:0;color:var(--blue2);font:600 15px Inter,"Noto Sans Devanagari",sans-serif;min-height:44px;cursor:pointer}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.who button{min-height:44px;padding:6px 16px}
+h1{font-size:clamp(24px,4vw,32px)}
+.sub{margin:4px 0 16px;color:var(--mute)}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:8px 0 20px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 18px;min-height:44px;color:var(--ink);font:600 15px var(--font);cursor:pointer}
+nav button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
 .sec{display:none}.sec.on{display:block}
 .head{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;background:var(--zone);padding:14px;border-radius:12px}
-label{display:block;font-size:14px;color:var(--mute);font-weight:600}
-input,select{width:100%;font:16px Inter,"Noto Sans Devanagari",sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);margin-top:4px}
-input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--blue2);outline-offset:1px}
 .cols,.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.6fr) minmax(0,1.6fr) 44px;gap:8px;align-items:center}
 .cols{font-size:13px;color:var(--mute);font-weight:600;padding:14px 4px 6px;border-bottom:2px solid var(--ink)}
 .row{padding:8px 4px;border-bottom:1px solid var(--line)}
 .row input{margin:0}
-.tot{font:600 22px "Space Grotesk",sans-serif;text-align:center}
+.tot{font:600 22px var(--font);text-align:center}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:4px 9px;border-radius:99px;white-space:nowrap}
-.t-low{background:var(--redbg);color:var(--red)}.t-high{background:var(--grnbg);color:var(--grn)}.t-top{background:var(--goldbg);color:var(--gold)}.t-mid{background:var(--zone);color:var(--mute)}
+.t-low{background:var(--redbg);color:var(--red)}.t-high{background:var(--grnbg);color:var(--grn)}.t-top{background:var(--goldbg);color:var(--gold)}.t-mid{background:#dde5ec;color:var(--mute)}
 .x{width:44px;height:44px;border:0;border-radius:9px;background:transparent;color:var(--mute);font-size:22px;cursor:pointer}
 .x:hover{background:var(--redbg);color:var(--red)}
 .ml{display:none}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.b{min-height:46px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--blue2);background:transparent;color:var(--blue2);font:600 16px Inter,"Noto Sans Devanagari",sans-serif;cursor:pointer}
-.b.p{background:var(--blue);border-color:var(--blue);color:#fff}
-.b.d{border-color:var(--red);color:var(--red)}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .sum div{background:var(--zone);border-radius:12px;padding:12px}
-.sum b{display:block;font:600 28px "Space Grotesk",sans-serif;color:var(--blue2)}
+.sum b{display:block;font:600 28px var(--font);color:var(--blue2)}
 .sum span{font-size:13px;color:var(--mute)}
-.msg{min-height:24px;margin-top:10px;font-weight:600}
-.ok{color:var(--grn)}.err{color:var(--red)}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 .card{border:1.5px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
 .card h2{font-size:20px}
@@ -81,65 +62,68 @@ td.n{font-variant-numeric:tabular-nums}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="in">
-<h1>Production Management</h1>
-<p>रोज़ का उत्पादन रजिस्टर · Daily production report</p>
-<div class="who" id="who" hidden><span id="whoN"></span><button id="out">लॉग आउट</button></div>
-<nav role="tablist" id="nav" hidden>
-<button id="tabE" role="tab" aria-selected="true">नई एंट्री</button>
-<button id="tabR" role="tab" aria-selected="false">रिपोर्ट</button>
-</nav>
+<header class="top"><div class="in">
+<a href="../index.htm"><img src="../images/logo.png" width="250" height="89" alt="RACEKON home"></a>
+<a class="site" href="../index.htm">Back to website</a>
 </div></header>
 <main>
+<div class="who" id="who" hidden><span id="whoN"></span><button class="b" id="out">Log out</button></div>
 <form id="login" class="login" hidden>
-<h2 style="font-size:24px">कर्मचारी लॉगिन · Employee Login</h2>
-<div><label for="em">ईमेल · Email</label><input id="em" type="email" autocomplete="username" required></div>
-<div><label for="pw">पासवर्ड · Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
-<button class="b p" id="inB">लॉगिन · Login</button>
-<button class="link" type="button" id="fp">पासवर्ड भूल गए? · Forgot password</button>
+<h1 style="font-size:24px">Employee Login</h1>
+<div><label for="em">Email</label><input id="em" type="email" autocomplete="username" required></div>
+<div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+<button class="b p" id="inB">Log in</button>
+<button class="link" type="button" id="fp">Forgot password?</button>
 </form>
-<div class="msg" id="lMsg" role="status">लोड हो रहा है…</div>
+<div class="msg" id="lMsg" role="status">Loading…</div>
 <div id="app" hidden>
+<h1>Production Management</h1>
+<p class="sub">Daily production report</p>
+<nav role="tablist" id="nav">
+<button id="tabE" role="tab" aria-selected="true">New Entry</button>
+<button id="tabR" role="tab" aria-selected="false">Reports</button>
+</nav>
 <section id="secE" class="sec on">
 <div class="head">
-<div><label for="dept">विभाग · Department</label><input id="dept" list="dlDept" placeholder="जैसे: Cutting"></div>
-<div><label for="date">तारीख · Date</label><input id="date" type="date"></div>
-<div><label for="time">समय · Time</label><input id="time" type="time"></div>
-<div><label for="prod">प्रोडक्ट · Product</label><input id="prod" list="dlProd" placeholder="जैसे: Bolt 10mm"></div>
+<div><label for="dept">Department</label><input id="dept" list="dlDept" placeholder="e.g. Cutting"></div>
+<div><label for="date">Date</label><input id="date" type="date"></div>
+<div><label for="time">Time</label><input id="time" type="time"></div>
+<div><label for="prod">Product</label><input id="prod" list="dlProd" placeholder="e.g. Bolt 10mm"></div>
 </div>
-<div class="cols"><span>कारीगर का नाम · Worker</span><span>Qty 1</span><span>Qty 2</span><span style="text-align:center">Total</span><span>सॉफ्टवेयर की राय</span><span>रिमार्क (खुद लिखें)</span><span></span></div>
+<div class="cols"><span>Worker name</span><span>Qty 1</span><span>Qty 2</span><span style="text-align:center">Total</span><span>Performance</span><span>Remark</span><span></span></div>
 <div id="rows"></div>
-<div class="btns"><button class="b" id="add">+ कारीगर जोड़ें</button></div>
+<div class="btns"><button class="b" id="add">+ Add worker</button></div>
 <div class="sum">
-<div><span>कुल उत्पादन</span><b id="sT">0</b></div>
-<div><span>औसत (प्रति कारीगर)</span><b id="sA">0</b></div>
-<div><span>औसत से कम</span><b id="sL">0</b></div>
+<div><span>Total production</span><b id="sT">0</b></div>
+<div><span>Average per worker</span><b id="sA">0</b></div>
+<div><span>Below average</span><b id="sL">0</b></div>
 </div>
 <div class="btns">
-<button class="b p" id="save">सेव करें · Save</button>
-<button class="b" id="new">नई खाली शीट</button>
-<button class="b d" id="del" hidden>यह एंट्री हटाएँ</button>
+<button class="b p" id="save">Save</button>
+<button class="b" id="new">New blank sheet</button>
+<button class="b d" id="del" hidden>Delete this entry</button>
 </div>
 <div class="msg" id="msg" role="status"></div>
-<p class="note">राय कैसे बनती है: सबके Total का औसत निकाला जाता है। औसत से 10% से ज़्यादा कम हो तो "औसत से कम", 10% से ज़्यादा ऊपर हो तो "औसत से ऊपर", और सबसे ज़्यादा वाले को "सबसे अच्छा"।</p>
+<p class="note">How performance is marked: each worker’s total is compared with the average of this sheet. More than 10% under is “Below average”, more than 10% over is “Above average”, and the highest total is “Best”.</p>
 </section>
 
 <section id="secR" class="sec">
 <div class="bar">
-<div><label for="rDate">तारीख से · From</label><input id="rDate" type="date"></div>
-<div><label for="rTo">तारीख तक · To</label><input id="rTo" type="date"></div>
-<div><label for="rDept">विभाग (सभी के लिए खाली छोड़ें)</label><input id="rDept" list="dlDept"></div>
-<button class="b p" id="wa">WhatsApp पर भेजें</button>
-<button class="b" id="copyAll">रिपोर्ट कॉपी करें</button>
-<button class="b" id="xls">Excel डाउनलोड</button>
+<div><label for="rDate">From date</label><input id="rDate" type="date"></div>
+<div><label for="rTo">To date</label><input id="rTo" type="date"></div>
+<div><label for="rDept">Department (leave empty for all)</label><input id="rDept" list="dlDept"></div>
+<button class="b p" id="wa">Send on WhatsApp</button>
+<button class="b" id="copyAll">Copy report</button>
+<button class="b" id="xls">Download for Excel</button>
 </div>
 <div class="msg" id="rMsg" role="status"></div>
 <div id="list"></div>
 </section>
 </div>
 </main>
-<datalist id="dlDept"></datalist><datalist id="dlProd"></datalist><datalist id="dlName"></datalist><datalist id="dlRem"><option value="ज़्यादा माल दिया था"><option value="कम माल दिया"><option value="मशीन खराब थी"><option value="छुट्टी / आधा दिन"></datalist>
-<div class="dlg" id="dlg"><div><h2 style="font-size:22px">एंट्री हटाएँ?</h2><p id="dlgT"></p><div class="btns"><button class="b d" id="dlgY">हाँ, हटाएँ</button><button class="b" id="dlgN">नहीं</button></div></div></div>
+<footer class="foot">Copyright &copy; 2022 RACEKON</footer>
+<datalist id="dlDept"></datalist><datalist id="dlProd"></datalist><datalist id="dlName"></datalist><datalist id="dlRem"><option value="Produced extra"><option value="Produced less"><option value="Machine breakdown"><option value="Leave / half day"></datalist>
+<div class="dlg" id="dlg"><div><h2 style="font-size:22px">Delete entry?</h2><p id="dlgT"></p><div class="btns"><button class="b d" id="dlgY">Yes, delete</button><button class="b" id="dlgN">No</button></div></div></div>
 
 <script type="module">
 import { openStaffDb, staffProfile, isConfigured } from '../firebase-client.js';
@@ -171,23 +155,23 @@ function flags(rows){
   return{tots,avg,sum:used.reduce((s,v)=>s+v,0),f:rows.map((r,i)=>{
     if(!(r.n.trim()||r.a!==''||r.b!=='')||used.length<2||avg===0)return null;
     const t=tots[i];
-    if(t===max&&t>avg)return['t-top','सबसे अच्छा · Best'];
-    if(t<avg*0.9)return['t-low','औसत से कम · Below avg'];
-    if(t>avg*1.1)return['t-high','औसत से ऊपर · Above avg'];
-    return['t-mid','औसत · Average'];
+    if(t===max&&t>avg)return['t-top','Best'];
+    if(t<avg*0.9)return['t-low','Below average'];
+    if(t>avg*1.1)return['t-high','Above average'];
+    return['t-mid','Average'];
   })};
 }
 const tagH=f=>f?`<span class="tag ${f[0]}">${f[1]}</span>`:'';
 const r1=v=>Math.round(v*10)/10;
 
 function rowH(r,i){return `<div class="row" data-i="${i}">
-<div class="nm"><span class="ml">कारीगर का नाम</span><input id="n${i}" data-k="n" list="dlName" value="${esc(r.n)}" placeholder="नाम" aria-label="कारीगर का नाम"></div>
+<div class="nm"><span class="ml">Worker name</span><input id="n${i}" data-k="n" list="dlName" value="${esc(r.n)}" placeholder="Name" aria-label="Worker name"></div>
 <div class="q1"><span class="ml">Qty 1</span><input id="a${i}" data-k="a" type="number" inputmode="decimal" min="0" value="${esc(r.a)}" aria-label="Qty 1"></div>
 <div class="q2"><span class="ml">Qty 2</span><input id="b${i}" data-k="b" type="number" inputmode="decimal" min="0" value="${esc(r.b)}" aria-label="Qty 2"></div>
 <div class="tw"><span class="ml">Total</span><div class="tot" id="t${i}">0</div></div>
 <div class="fl" id="f${i}"></div>
-<div class="rm"><input id="r${i}" data-k="r" list="dlRem" value="${esc(r.r)}" placeholder="रिमार्क" aria-label="रिमार्क"></div>
-<button class="x" data-del="${i}" aria-label="यह लाइन हटाएँ">×</button></div>`}
+<div class="rm"><input id="r${i}" data-k="r" list="dlRem" value="${esc(r.r)}" placeholder="Remark" aria-label="Remark"></div>
+<button class="x" data-del="${i}" aria-label="Remove this row">×</button></div>`}
 
 function drawRows(){$('rows').innerHTML=cur.rows.map(rowH).join('');calc()}
 function drawHead(){$('dept').value=cur.dept;$('date').value=cur.date;$('time').value=cur.time;$('prod').value=cur.prod;$('del').hidden=!(isOwner()&&cur.saved)}
@@ -212,35 +196,35 @@ $('new').onclick=()=>{const d=cur.dept;dropDraft();cur=blank();cur.dept=d;drawHe
 function say(id,t,c){const m=$(id);m.textContent=t;m.className='msg '+(c||'')}
 
 async function save(){
-  if(!cur.dept.trim()||!cur.prod.trim()){say('msg','विभाग और प्रोडक्ट का नाम भरें।','err');return}
+  if(!cur.dept.trim()||!cur.prod.trim()){say('msg','Please enter the department and product.','err');return}
   const rows=cur.rows.filter(r=>r.n.trim()||r.a!==''||r.b!=='').map(r=>({n:r.n.trim(),a:num(r.a),b:num(r.b),r:r.r.trim()}));
-  if(!rows.length){say('msg','कम से कम एक कारीगर का काम भरें।','err');return}
-  if(rows.length>200){say('msg','एक शीट में 200 से ज़्यादा कारीगर नहीं हो सकते।','err');return}
+  if(!rows.length){say('msg','Please enter at least one worker.','err');return}
+  if(rows.length>200){say('msg','One sheet can have up to 200 workers.','err');return}
   const {fs,db}=C,sheet=cur,ref=fs.doc(db,'entries',sheet.id),t=fs.serverTimestamp();
   const body={dept:sheet.dept.trim().slice(0,100),date:sheet.date||today(),time:sheet.time,prod:sheet.prod.trim().slice(0,150),rows,updatedBy:uid,updatedByName:me.name,updatedAt:t};
   const wasSaved=sheet.saved;
-  $('save').disabled=true;say('msg','सेव हो रहा है…');
+  $('save').disabled=true;say('msg','Saving…');
   const p=wasSaved?fs.updateDoc(ref,body):fs.setDoc(ref,{...body,createdBy:uid,createdByName:me.name,createdAt:t});
   // Offline, the write waits on this device and is sent when internet returns, so do not block on it.
   let late=false;
-  const done=p.then(()=>{if(sheet===cur)say('msg','सेव हो गया ✓','ok');return 1},e=>{
+  const done=p.then(()=>{if(sheet===cur)say('msg','Saved ✓','ok');return 1},e=>{
     if(!wasSaved)sheet.saved=false;
     if(sheet===cur){drawHead();snap()}
-    say('msg',e.code==='permission-denied'?'सेव नहीं हुआ: इस शीट को बदलने की अनुमति नहीं है।':e.code==='resource-exhausted'?'आज की मुफ़्त सीमा पूरी हो गई, कल कोशिश करें।':e.code==='not-found'?'यह एंट्री हटाई जा चुकी है।':late?'पिछली शीट सेव नहीं हुई, दोबारा सेव करें।':'सेव नहीं हुआ, दोबारा कोशिश करें।','err');return 1});
+    say('msg',e.code==='permission-denied'?'Not saved: you do not have permission to change this sheet.':e.code==='resource-exhausted'?'Today’s free limit has been reached. Please try again tomorrow.':e.code==='not-found'?'This entry has already been deleted.':late?'The previous sheet was not saved. Please save it again.':'Not saved. Please try again.','err');return 1});
   sheet.saved=true;dropDraft();
   addHints(body);drawHints();
-  if(!await Promise.race([done,new Promise(r=>setTimeout(r,6000,0))])){late=true;if(sheet===cur)say('msg','इंटरनेट नहीं है। शीट इसी डिवाइस में रखी है, इंटरनेट आते ही अपने आप सेव होगी।','err')}
+  if(!await Promise.race([done,new Promise(r=>setTimeout(r,6000,0))])){late=true;if(sheet===cur)say('msg','No internet. The sheet is kept on this device and will be saved automatically when the connection returns.','err')}
   $('save').disabled=false;$('del').hidden=!(isOwner()&&cur.saved);
 }
 $('save').onclick=save;
 
-function openEntry(id){const e=entries.get(id);if(!e||!canEdit(e))return;cur={id,saved:true,dept:e.dept,date:e.date,time:e.time||'',prod:e.prod,rows:e.rows.map(r=>({n:r.n,a:String(r.a),b:String(r.b),r:r.r||''}))};drawHead();drawRows();tab('E');say('msg','पुरानी एंट्री खुली है, बदलकर फिर से सेव करें।');scrollTo(0,0)}
+function openEntry(id){const e=entries.get(id);if(!e||!canEdit(e))return;cur={id,saved:true,dept:e.dept,date:e.date,time:e.time||'',prod:e.prod,rows:e.rows.map(r=>({n:r.n,a:String(r.a),b:String(r.b),r:r.r||''}))};drawHead();drawRows();tab('E');say('msg','You are editing a saved entry. Make your changes and save again.');scrollTo(0,0)}
 
 let pendingDel=null;
 function askDel(id){const e=entries.get(id)||(cur.id===id&&cur);if(!e||!isOwner())return;pendingDel=id;$('dlgT').textContent=e.dept+' · '+e.prod+' · '+fmtD(e.date);$('dlg').classList.add('on');$('dlgN').focus()}
 $('dlgN').onclick=()=>{$('dlg').classList.remove('on');pendingDel=null};
 $('dlgY').onclick=async()=>{const id=pendingDel;$('dlg').classList.remove('on');if(!id)return;
-  try{await C.fs.deleteDoc(C.fs.doc(C.db,'entries',id));entries.delete(id);if(cur.id===id){cur=blank();drawHead();drawRows();say('msg','एंट्री हटा दी गई।','ok')}drawList();say('rMsg','एंट्री हटा दी गई।','ok')}catch(e){say('rMsg','हटा नहीं पाए, दोबारा कोशिश करें।','err')}};
+  try{await C.fs.deleteDoc(C.fs.doc(C.db,'entries',id));entries.delete(id);if(cur.id===id){cur=blank();drawHead();drawRows();say('msg','Entry deleted.','ok')}drawList();say('rMsg','Entry deleted.','ok')}catch(e){say('rMsg','Could not delete. Please try again.','err')}};
 $('del').onclick=()=>askDel(cur.id);
 
 function visible(){const dp=$('rDept').value.trim().toLowerCase();
@@ -248,13 +232,13 @@ function visible(){const dp=$('rDept').value.trim().toLowerCase();
 
 function drawList(){
   const L=visible();
-  if(!L.length){$('list').innerHTML=`<p class="note" style="font-size:16px">${loaded?'इस तारीख की कोई एंट्री नहीं है।':'लोड हो रहा है…'}</p>`;}
+  if(!L.length){$('list').innerHTML=`<p class="note" style="font-size:16px">${loaded?'No entries for these dates.':'Loading…'}</p>`;}
   else $('list').innerHTML=L.map(([id,e])=>{const F=flags(e.rows.map(r=>({n:r.n,a:String(r.a),b:String(r.b)})));
   return `<div class="card"><div class="ch"><h2>${esc(e.prod)}</h2><small>${esc(e.dept)} · ${esc(fmtD(e.date))} ${esc(e.time||'')}</small></div>
-<table class="stack"><thead><tr><th>कारीगर</th><th>Qty 1</th><th>Qty 2</th><th>Total</th><th>राय</th><th>रिमार्क</th></tr></thead><tbody>
+<table class="stack"><thead><tr><th>Worker</th><th>Qty 1</th><th>Qty 2</th><th>Total</th><th>Performance</th><th>Remark</th></tr></thead><tbody>
 ${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td><td class="n">${esc(r.a)}</td><td class="n">${esc(r.b)}</td><td class="n"><b>${r1(F.tots[i])}</b></td><td>${tagH(F.f[i])}</td><td>${esc(r.r)}</td></tr>`).join('')}
 </tbody></table>
-<div class="cf"><span>कुल <b>${r1(F.sum)}</b> · औसत <b>${r1(F.avg)}</b><br><small class="note">सेव किया: ${esc(e.createdByName)}${e.updatedBy!==e.createdBy?' · बदला: '+esc(e.updatedByName):''}</small></span><span class="btns" style="margin:0">${canEdit(e)?`<button class="b" data-open="${esc(id)}">बदलें</button>`:''}${isOwner()?`<button class="b d" data-rm="${esc(id)}">हटाएँ</button>`:''}</span></div></div>`}).join('');
+<div class="cf"><span>Total <b>${r1(F.sum)}</b> · Average <b>${r1(F.avg)}</b><br><small class="note">Saved by: ${esc(e.createdByName)}${e.updatedBy!==e.createdBy?' · Edited by: '+esc(e.updatedByName):''}</small></span><span class="btns" style="margin:0">${canEdit(e)?`<button class="b" data-open="${esc(id)}">Edit</button>`:''}${isOwner()?`<button class="b d" data-rm="${esc(id)}">Delete</button>`:''}</span></div></div>`}).join('');
 }
 function addHints(e){hints.dept.add(e.dept);hints.prod.add(e.prod);e.rows.forEach(r=>r.n&&hints.n.add(r.n))}
 function drawHints(){const opt=s=>[...s].sort().map(v=>`<option value="${esc(v)}">`).join('');
@@ -264,16 +248,16 @@ $('rDate').addEventListener('change',()=>{if($('rTo').value<$('rDate').value)$('
 
 function reportText(){
   return visible().map(([,e])=>{const F=flags(e.rows.map(r=>({n:r.n,a:String(r.a),b:String(r.b)})));
-    return `*${e.prod}* — ${e.dept} — ${fmtD(e.date)} ${e.time||''}\n`+e.rows.map((r,i)=>`${r.n}: ${r.a} + ${r.b} = ${r1(F.tots[i])}${F.f[i]?' ('+F.f[i][1].split(' · ')[0]+')':''}${r.r?' — '+r.r:''}`).join('\n')+`\nकुल: ${r1(F.sum)}, औसत: ${r1(F.avg)}`}).join('\n\n')}
-const EMPTY='इस तारीख की कोई एंट्री नहीं है।';
-async function copy(txt,ok){try{await navigator.clipboard.writeText(txt);say('rMsg',ok,'ok')}catch(e){say('rMsg','कॉपी नहीं हो पाया।','err')}}
-$('copyAll').onclick=()=>{const t=reportText();if(!t)return say('rMsg',EMPTY,'err');copy(t,'कॉपी हो गया, अब WhatsApp में पेस्ट करें।')};
+    return `*${e.prod}* — ${e.dept} — ${fmtD(e.date)} ${e.time||''}\n`+e.rows.map((r,i)=>`${r.n}: ${r.a} + ${r.b} = ${r1(F.tots[i])}${F.f[i]?' ('+F.f[i][1]+')':''}${r.r?' — '+r.r:''}`).join('\n')+`\nTotal: ${r1(F.sum)}, Average: ${r1(F.avg)}`}).join('\n\n')}
+const EMPTY='No entries for these dates.';
+async function copy(txt,ok){try{await navigator.clipboard.writeText(txt);say('rMsg',ok,'ok')}catch(e){say('rMsg','Could not copy.','err')}}
+$('copyAll').onclick=()=>{const t=reportText();if(!t)return say('rMsg',EMPTY,'err');copy(t,'Copied. You can paste it in WhatsApp.')};
 $('wa').onclick=()=>{
   const t=reportText();if(!t)return say('rMsg',EMPTY,'err');
   const url='https://wa.me/?text='+encodeURIComponent(t);
   if(url.length<6000)open(url,'_blank','noopener');
   else{ // too long for a link: copy it and open WhatsApp to paste
-    copy(t,'रिपोर्ट लंबी है, इसलिए कॉपी कर दी है। WhatsApp में पेस्ट करें।');open('https://wa.me/','_blank','noopener')}
+    copy(t,'The report is long, so it has been copied. Paste it in WhatsApp.');open('https://wa.me/','_blank','noopener')}
 };
 // CSV with a byte-order mark, which Excel opens with Hindi text intact.
 $('xls').onclick=()=>{
@@ -281,10 +265,10 @@ $('xls').onclick=()=>{
   const cell=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const out=[['Date','Time','Department','Product','Worker','Qty 1','Qty 2','Total','Flag','Remark','Saved by']];
   for(const [,e] of L){const F=flags(e.rows.map(r=>({n:r.n,a:String(r.a),b:String(r.b)})));
-    e.rows.forEach((r,i)=>out.push([e.date,e.time,e.dept,e.prod,r.n,r.a,r.b,r1(F.tots[i]),F.f[i]?F.f[i][1].split(' · ')[1]:'',r.r,e.createdByName]))}
+    e.rows.forEach((r,i)=>out.push([e.date,e.time,e.dept,e.prod,r.n,r.a,r.b,r1(F.tots[i]),F.f[i]?F.f[i][1]:'',r.r,e.createdByName]))}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   a.download='production-'+$('rDate').value+($('rTo').value!==$('rDate').value?'-to-'+$('rTo').value:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  say('rMsg','फ़ाइल डाउनलोड हो गई। इसे Excel में खोलें।','ok');
+  say('rMsg','File downloaded. Open it in Excel.','ok');
 };
 
 function tab(w){for(const k of'ER'){$('tab'+k).setAttribute('aria-selected',k===w);$('sec'+k).classList.toggle('on',k===w)}}
@@ -298,17 +282,17 @@ function watch(){
   stop=fs.onSnapshot(fs.query(fs.collection(db,'entries'),fs.where('date','>=',from),fs.where('date','<=',to),fs.orderBy('date','desc'),fs.limit(MAX)),s=>{
     entries=new Map(s.docs.map(d=>[d.id,d.data()]));
     loaded=true;s.forEach(d=>addHints(d.data()));drawHints();drawList();
-    if(s.size===MAX)say('rMsg','बहुत ज़्यादा एंट्री हैं: सिर्फ़ सबसे नई '+MAX+' दिख रही हैं। कम तारीखें चुनें।','err');
-  },()=>{loaded=true;drawList();say('rMsg','डेटा लोड नहीं हुआ। पेज दोबारा खोलें।','err')});
+    if(s.size===MAX)say('rMsg','Too many entries: showing only the newest '+MAX+'. Choose fewer dates.','err');
+  },()=>{loaded=true;drawList();say('rMsg','Could not load data. Please reopen the page.','err')});
 }
 
-function show(on){$('app').hidden=$('nav').hidden=!on;$('login').hidden=on}
+function show(on){$('app').hidden=!on;$('login').hidden=on}
 function netErr(e){return String(e.code).includes('network')||e.code==='unavailable'}
 
 async function enter(user){
   me=await staffProfile(C,user.uid);
-  if(!me){show(false);$('who').hidden=false;$('whoN').textContent=user.email;say('lMsg','इस लॉगिन को अनुमति नहीं है। मालिक से बात करें।','err');return}
-  uid=user.uid;say('lMsg','');$('who').hidden=false;$('whoN').textContent=me.name+' · '+(isOwner()?'मालिक':'सुपरवाइज़र');
+  if(!me){show(false);$('who').hidden=false;$('whoN').textContent=user.email;say('lMsg','This login does not have access. Please contact the owner.','err');return}
+  uid=user.uid;say('lMsg','');$('who').hidden=false;$('whoN').textContent=me.name+' · '+(isOwner()?'Owner':'Supervisor');
   try{const d=JSON.parse(localStorage.getItem(DK));if(d?.uid===uid&&Array.isArray(d.cur.rows))cur=d.cur}catch(e){}
   show(true);$('rDate').value=$('rTo').value=today();drawHead();drawRows();watch();
   // Recent sheets supply the name, product and department suggestions.
@@ -316,28 +300,28 @@ async function enter(user){
   fs.getDocs(fs.query(fs.collection(db,'entries'),fs.where('date','>=',d),fs.orderBy('date','desc'),fs.limit(150))).then(s=>{s.forEach(x=>addHints(x.data()));drawHints()}).catch(()=>{});
 }
 
-$('login').onsubmit=async e=>{e.preventDefault();$('inB').disabled=true;say('lMsg','लॉगिन हो रहा है…');
+$('login').onsubmit=async e=>{e.preventDefault();$('inB').disabled=true;say('lMsg','Logging in…');
   try{await C.au.signInWithEmailAndPassword(C.auth,$('em').value.trim(),$('pw').value)}
-  catch(x){say('lMsg',netErr(x)?'इंटरनेट नहीं है।':String(x.code).includes('too-many')?'बहुत बार कोशिश हुई। कुछ मिनट बाद करें।':'ईमेल या पासवर्ड गलत है।','err')}
+  catch(x){say('lMsg',netErr(x)?'No internet connection.':String(x.code).includes('too-many')?'Too many attempts. Please wait a few minutes.':'Incorrect email or password.','err')}
   $('pw').value='';$('inB').disabled=false};
-$('fp').onclick=async()=>{const m=$('em').value.trim();if(!m)return say('lMsg','पहले ऊपर अपना ईमेल लिखें।','err');
-  try{await C.au.sendPasswordResetEmail(C.auth,m)}catch(x){if(netErr(x))return say('lMsg','इंटरनेट नहीं है।','err')}
-  say('lMsg','अगर यह ईमेल सही है, तो पासवर्ड बदलने का लिंक भेज दिया गया है।','ok')};
+$('fp').onclick=async()=>{const m=$('em').value.trim();if(!m)return say('lMsg','Please enter your email above first.','err');
+  try{await C.au.sendPasswordResetEmail(C.auth,m)}catch(x){if(netErr(x))return say('lMsg','No internet connection.','err')}
+  say('lMsg','If this email has an account, a password link has been sent to it.','ok')};
 $('out').onclick=async()=>{
   const {fs,db,au,auth}=C;$('out').disabled=true;
   // Signing out clears this device's copy, so never do it while a sheet is still waiting to be sent.
   const sent=await Promise.race([fs.waitForPendingWrites(db).then(()=>1),new Promise(r=>setTimeout(r,4000,0))]);
-  if(!sent){$('out').disabled=false;tab('E');say('msg','कुछ शीट अभी सेव होनी बाकी हैं। इंटरनेट आने के बाद लॉग आउट करें।','err');return}
+  if(!sent){$('out').disabled=false;tab('E');say('msg','Some sheets are still waiting to be saved. Log out after the internet returns.','err');return}
   stop?.();dropDraft();uid=null;await au.signOut(auth);
   try{await fs.terminate(db);await fs.clearIndexedDbPersistence(db)}catch(e){}
   location.reload()};
 
-if(!isConfigured)say('lMsg','Firebase अभी सेट नहीं हुआ है।','err');
+if(!isConfigured)say('lMsg','Firebase is not set up yet.','err');
 else openStaffDb({offline:true}).then(c=>{C=c;
   c.au.onAuthStateChanged(c.auth,u=>{
     if(!u){me=null;uid=null;stop?.();show(false);$('who').hidden=true;say('lMsg','');return}
-    enter(u).catch(()=>{say('lMsg','डेटा लोड नहीं हुआ। इंटरनेट देखकर पेज दोबारा खोलें।','err')});
-  })}).catch(()=>say('lMsg','पेज लोड नहीं हुआ। इंटरनेट देखकर दोबारा खोलें।','err'));
+    enter(u).catch(()=>{say('lMsg','Could not load data. Check the internet and reopen the page.','err')});
+  })}).catch(()=>say('lMsg','The page did not load. Check the internet and reopen it.','err'));
 }
 </script>
 </body>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Set Password – RACEKON</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="icon" href="../wp-content/uploads/2018/07/cropped-IMG_20180725_125405-2-32x32.jpg">
+</head>
+<body>
+<header class="top"><div class="in">
+<a href="../index.htm"><img src="../images/logo.png" width="250" height="89" alt="RACEKON home"></a>
+<a class="site" href="../index.htm">Back to website</a>
+</div></header>
+<main>
+<form id="f" class="login" hidden>
+<h1>Set password</h1>
+<p id="who" style="margin:0;text-align:center;overflow-wrap:anywhere"></p>
+<input type="email" id="user" autocomplete="username" hidden>
+<div><label for="a">New password</label><input id="a" type="password" autocomplete="new-password" minlength="8" required></div>
+<div><label for="b">Repeat password</label><input id="b" type="password" autocomplete="new-password" minlength="8" required></div>
+<button class="b p" id="go">Save</button>
+</form>
+<p id="msg" class="msg" role="status">Loading…</p>
+<p id="back" style="text-align:center" hidden><a href="index.html">Open login page</a></p>
+</main>
+<footer class="foot">Copyright &copy; 2022 RACEKON</footer>
+<script type="module">
+import { config, SDK, useEmulators } from '../firebase-client.js';
+const $ = id => document.getElementById(id);
+const say = (t, c) => { $('msg').textContent = t; $('msg').className = 'msg ' + (c || ''); };
+const q = new URLSearchParams(location.search), code = q.get('oobCode');
+// The code can set a password, so keep it out of the address bar and browser history.
+history.replaceState(null, '', location.pathname);
+const BAD = 'This link has expired or was already used. Use "Forgot password" on the login page to get a new one.';
+const explain = e => {
+  const c = String(e.code);
+  return c.includes('network') ? 'No internet connection.'
+    : c.includes('weak-password') || c.includes('password-does-not') ? 'Please choose a stronger password.' : BAD;
+};
+(async () => {
+  if (!code || (q.get('mode') && q.get('mode') !== 'resetPassword')) { say(BAD, 'err'); $('back').hidden = false; return; }
+  try {
+    const [app, au] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]);
+    const auth = au.getAuth(app.initializeApp(config));
+    if (useEmulators) au.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+    const email = await au.verifyPasswordResetCode(auth, code);
+    $('who').textContent = $('user').value = email;
+    $('f').hidden = false; say('');
+    $('f').onsubmit = async e => {
+      e.preventDefault();
+      if ($('a').value !== $('b').value) { say('The passwords do not match.', 'err'); return; }
+      $('go').disabled = true;
+      try {
+        await au.confirmPasswordReset(auth, code, $('a').value);
+        $('f').hidden = true; $('back').hidden = false;
+        say('Password saved. You can log in now.', 'ok');
+      } catch (x) { say(explain(x), 'err'); }
+      $('go').disabled = false;
+    };
+  } catch (x) { say(explain(x), 'err'); $('back').hidden = false; }
+})();
+</script>
+</body>
+</html>

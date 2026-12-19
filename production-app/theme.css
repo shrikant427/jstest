@@ -1,0 +1,31 @@
+/* Shared look for the employee pages, matched to the main RACEKON site. */
+:root{color-scheme:light;--bg:#fff;--ink:#192730;--mute:#56636e;--zone:#f0f4f8;--line:#d5dde5;--blue:#0073aa;--blue2:#0073aa;--head:#4054b2;
+--red:#c4122f;--redbg:#ffe9ec;--grn:#1b7a35;--grnbg:#e3f6ea;--gold:#8a5a00;--goldbg:#fff3d6;--font:Montserrat,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--font);overflow-x:clip}
+h1,h2{font-family:var(--font);font-weight:700;line-height:1.2;margin:0;color:var(--head)}
+a{color:var(--blue)}
+.top{background:#fff;border-bottom:1px solid #eaeaea}
+.top .in{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top img{display:block;width:200px;height:auto}
+.top a.site{color:var(--ink);font-weight:600;text-decoration:none;padding:10px 0}
+.top a.site:hover{color:#1c93e3}
+.foot{margin-top:auto;background:#0a0707;color:#fff;padding:20px;text-align:center}
+main{flex:0 0 auto;width:100%;max-width:1040px;margin:0 auto;padding:20px 20px 48px}
+.login{max-width:440px;margin:36px auto 0;background:#fff;padding:32px;border-radius:14px;box-shadow:0 8px 40px #0000001f;display:grid;gap:18px}
+.login h1,.login h2{font-size:24px;text-align:center}
+.login+.msg{max-width:440px;margin-inline:auto;text-align:center}
+label{display:block;font-size:13px;color:var(--ink);font-weight:600}
+input{width:100%;font:16px var(--font);padding:10px 12px;min-height:44px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);margin-top:5px}
+input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #0073aa26}
+button:focus-visible,a:focus-visible{outline:3px solid #1c93e3;outline-offset:2px}
+.b{min-height:46px;padding:10px 20px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);font:600 15px var(--font);cursor:pointer}
+.b:hover{background:var(--zone)}
+.b.p{background:var(--blue);color:#fff}.b.p:hover{background:#005a87}
+.b.d{border-color:var(--red);color:var(--red)}
+.b:disabled{opacity:.6;cursor:default}
+.link{background:none;border:0;color:var(--blue);font:600 14px var(--font);min-height:44px;cursor:pointer}
+.msg{min-height:24px;margin-top:12px;font-weight:600}
+.ok{color:var(--grn)}.err{color:var(--red)}
+@media(max-width:600px){.top .in{padding:10px 16px}.top img{width:150px}main{padding:16px 16px 40px}.login{padding:24px 20px;margin-top:20px}}
