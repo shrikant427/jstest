@@ -718,9 +718,8 @@
 
   <script>
     /* ============================================================
-       WARRANTY LOOKUP – CLIENT-SIDE LOGIC
-       In production, replace simulateApiCall() with a real fetch()
-       to your backend warranty API endpoint.
+       WARRANTY LOOKUP
+       Records are managed in warranty/admin.htm and stored in Firestore.
     ============================================================ */
 
     (function () {
@@ -744,47 +743,24 @@
 
       serialInp.addEventListener('input', () => clearError(serialInp, serialErr));
 
-      /* ── Warranty API – GET https://aksystem.in:8443/contact/warranty ──
-         Query params:  serialNumber  (serial number only)
-         Success (HTTP 200, found:true)  → resolves with warranty data object
-         Not found     (HTTP 200/404, found:false or 404) → rejects with message
-         Network/CORS error              → rejects with generic message
-      ── */
-      const WARRANTY_API = 'https://aksystem.in:8443/contact/warranty';
+      /* ── Warranty lookup: reads one record from Firestore by serial number ── */
+      let publicDb = null;
 
       async function lookupWarranty(serialNumber) {
-        const url = new URL(WARRANTY_API);
-        url.searchParams.set('serialNumber', serialNumber.trim());
-
-        let response;
+        let snap;
         try {
-          response = await fetch(url.toString(), {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-          });
-        } catch (networkErr) {
-          throw { message: 'Unable to reach the warranty server. Please check your connection and try again.' };
+          const { openPublicDb, serialId } = await import('../firebase-client.js');
+          publicDb = publicDb || await openPublicDb();
+          const { db, fs } = publicDb;
+          snap = await fs.getDoc(fs.doc(db, 'warranty', serialId(serialNumber)));
+        } catch (err) {
+          console.error(err);
+          throw { title: 'Unable to Check Right Now', message: 'We could not reach the warranty service. Please check your connection and try again.' };
         }
-
-        let data;
-        try {
-          data = await response.json();
-        } catch {
-          throw { message: 'The server returned an unexpected response. Please try again later.' };
+        if (!snap.exists()) {
+          throw { title: 'No Record Found', message: 'No warranty record found for the provided Serial Number. Please double-check and try again.' };
         }
-
-        // HTTP 404 or API-level "not found" flag
-        if (response.status === 404 || data.found === false) {
-          throw { message: data.message || 'No warranty record found for the provided Serial Number. Please double-check and try again.' };
-        }
-
-        // Any other non-OK status
-        if (!response.ok) {
-          throw { message: data.message || `Server error (${response.status}). Please try again later.` };
-        }
-
-        // Success – return the warranty data object
-        return data;
+        return snap.data();
       }
 
       /* ── Render success card ── */
@@ -793,6 +769,7 @@
           const parts = data.warrantyExpiryDate.split('-');
           if (parts.length !== 3) return false;
           const expiryDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+          expiryDate.setHours(23, 59, 59, 999); // valid through the last day
           return expiryDate < new Date();
         })();
 
@@ -852,12 +829,12 @@
       }
 
       /* ── Render error card ── */
-      function renderError(msg) {
+      function renderError(title, msg) {
         resultSec.innerHTML = `
           <div class="error-card">
             <div class="error-icon">&#9888;</div>
             <div>
-              <h4>No Record Found</h4>
+              <h4>${escapeHtml(title)}</h4>
               <p>${escapeHtml(msg)}</p>
             </div>
           </div>`;
@@ -904,7 +881,7 @@
           const data = await lookupWarranty(serialVal);
           renderSuccess(data);
         } catch (err) {
-          renderError(err.message || 'An unexpected error occurred. Please try again.');
+          renderError(err.title || 'Something Went Wrong', err.message || 'An unexpected error occurred. Please try again.');
         } finally {
           submitBtn.disabled = false;
           submitBtn.innerHTML = 'Check Warranty';

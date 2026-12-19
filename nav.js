@@ -54,7 +54,8 @@
     { id: 'menu-item-1073', label: 'Warranty', href: 'warranty/index.htm' },
     { id: 'menu-item-803', label: 'Quality Policy', href: 'quality-policy/index.htm' },
     { id: 'menu-item-1035', label: 'Network/Support', href: 'network-support/index.htm' },
-    { id: 'menu-item-646', label: 'Contact', href: 'contact/index.htm' }
+    { id: 'menu-item-646', label: 'Contact', href: 'contact/index.htm' },
+    { id: 'menu-item-employee-login', label: 'Employee Login', href: 'production-app/index.html' }
   ];
 
   /* ─────────────────────────────────────────────────────────

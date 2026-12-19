@@ -12,7 +12,7 @@
     /* =============================================
        RACEKON WARRANTY ADMIN – HIDDEN ADMIN PAGE
        Not linked from any public page.
-       Password: set via ADMIN_PASSWORD constant below.
+       Login: Firebase. Only staff with the owner role get in.
     ============================================= */
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -622,18 +622,18 @@
          onerror="this.style.display='none'">
     <div class="admin-badge">🔒 Restricted Access</div>
     <h1 id="login-heading">Warranty Admin</h1>
-    <p class="login-subtitle">Enter the admin password to continue.</p>
+    <p class="login-subtitle">Sign in with the owner email and password.</p>
 
     <form id="login-form" novalidate>
       <div class="login-field">
         <span class="field-icon">👤</span>
-        <input type="text" id="admin-username" placeholder="Username"
-               autocomplete="username" aria-label="Username" required>
+        <input type="email" id="admin-username" placeholder="Email"
+               autocomplete="username" aria-label="Email" required>
       </div>
       <div class="login-field">
         <span class="field-icon">🔑</span>
-        <input type="password" id="admin-password" placeholder="Admin password"
-               autocomplete="current-password" aria-label="Admin Password" required>
+        <input type="password" id="admin-password" placeholder="Password"
+               autocomplete="current-password" aria-label="Password" required>
       </div>
       <p id="login-error" role="alert">Incorrect password. Please try again.</p>
       <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
@@ -663,6 +663,9 @@
         <a href="#" id="nav-manage">
           <span class="nav-icon">✏️</span> Manage Records
         </a>
+        <a href="#" id="nav-messages">
+          <span class="nav-icon">✉️</span> Contact Messages
+        </a>
       </nav>
 
       <div class="sidebar-bottom">
@@ -681,7 +684,7 @@
       <!-- Page header -->
       <div class="page-header">
         <h2 id="page-title">➕ Add Warranty Record</h2>
-        <p id="page-desc">Submit a new warranty registration into the backend system. All starred fields are required.</p>
+        <p id="page-desc">Submit a new warranty registration. All starred fields are required.</p>
       </div>
 
       <!-- Warning banner -->
@@ -693,7 +696,7 @@
       <!-- API status indicator -->
       <div class="api-status">
         <span class="status-dot" id="api-status-dot"></span>
-        <span id="api-status-text">Checking API connectivity…</span>
+        <span id="api-status-text">Connected</span>
       </div>
 
       <!-- List Records View (Manage Mode) -->
@@ -720,6 +723,9 @@
           </table>
         </div>
       </div>
+
+      <!-- Contact messages -->
+      <div id="messages-container" style="display:none;"></div>
 
       <!-- ── FORM CARD ── -->
       <div id="form-container">
@@ -840,33 +846,33 @@
 <!-- ======================================================
      ADMIN JAVASCRIPT
 ====================================================== -->
-<script>
+<script type="module">
+import { openStaffDb, staffProfile, serialId, isConfigured } from '../firebase-client.js';
 (function () {
   'use strict';
 
-  /* ── CONFIGURATION ──────────────────────────────────── */
+  /* ── FIREBASE ───────────────────────────────────────── */
 
-  // Backend API endpoint
-  const API_BASE = 'https://aksystem.in:8443';
-  const SIGN_IN_API         = API_BASE + '/admin/sign-in';
-  const WARRANTY_CREATE_API = API_BASE + '/admin/warranty';
-  const WARRANTY_PING_API   = API_BASE + '/contact/warranty?serialNumber=PING_TEST';
+  let client = null;      // { db, fs, auth, au }
+  let signedIn = false;   // true only for an active owner
 
-  // Token key for sessionStorage
-  const ADMIN_TOKEN_KEY = 'rk_admin_token';
-
-  function getAdminToken() {
-    return sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  function errorText(err) {
+    const c = (err && err.code) || '';
+    if (c.includes('permission-denied')) return 'You do not have permission for this.';
+    if (c.includes('unavailable') || c.includes('network')) return 'No connection. Please check the internet.';
+    if (c.includes('resource-exhausted')) return 'Daily free limit reached. Try again tomorrow.';
+    return (err && err.message) || 'Unexpected error.';
   }
 
-  /* ── SESSION ────────────────────────────────────────── */
+  function isLoggedIn() { return signedIn; }
 
-  function isLoggedIn() {
-    return !!sessionStorage.getItem(ADMIN_TOKEN_KEY);
-  }
-
-  function logout() {
-    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  async function logout() {
+    signedIn = false;
+    allRecords = null;
+    document.getElementById('messages-container').innerHTML = '';
+    warrantyTbody.innerHTML = '';
+    adminForm.reset();
+    if (client) await client.au.signOut(client.auth);
     showLoginOverlay();
   }
 
@@ -889,6 +895,8 @@
   // Navigation & Modes
   const navAdd        = document.getElementById('nav-add');
   const navManage     = document.getElementById('nav-manage');
+  const navMessages   = document.getElementById('nav-messages');
+  const messagesBox   = document.getElementById('messages-container');
   const pageTitle     = document.getElementById('page-title');
   const pageDesc      = document.getElementById('page-desc');
   const listContainer = document.getElementById('list-container');
@@ -902,7 +910,7 @@
 
   let currentMode = 'ADD'; // 'ADD', 'MANAGE', 'EDIT'
   let loadedSerialNumber = null;
-  let allRecords = []; // Store fetched records
+  let allRecords = null; // loaded once, then kept in step with edits
 
   // Form fields
   const fields = {
@@ -936,63 +944,59 @@
   function showAdminShell() {
     loginOverlay.style.display = 'none';
     adminShell.classList.add('visible');
-    checkApiStatus();
+    statusDot.className = 'status-dot online';
+    statusText.textContent = 'Signed in as ' + client.auth.currentUser.email;
   }
 
   /* ── LOGIN HANDLING ─────────────────────────────────── */
 
-  if (isLoggedIn()) {
-    showAdminShell();
+  function loginMessage(text) {
+    loginError.textContent = text;
+    loginError.classList.add('visible');
+  }
+
+  showLoginOverlay();
+  loginBtn.disabled = true;
+  if (!isConfigured) {
+    loginMessage('Firebase is not set up yet.');
   } else {
-    showLoginOverlay();
+    openStaffDb().then(function (c) {
+      client = c;
+      loginBtn.disabled = false;
+      c.au.onAuthStateChanged(c.auth, async function (user) {
+        if (!user) { if (signedIn) { signedIn = false; showLoginOverlay(); } return; }
+        try {
+          const me = await staffProfile(c, user.uid);
+          if (!me || me.role !== 'owner') {
+            // Do not sign out: the same login may be open in the production app.
+            loginMessage('This login does not have access to the warranty admin.');
+            return;
+          }
+          signedIn = true;
+          loginError.classList.remove('visible');
+          showAdminShell();
+        } catch (err) { loginMessage(errorText(err)); }
+      });
+    }).catch(function () { loginMessage('Could not load. Check the internet and reopen the page.'); });
   }
 
   loginForm.addEventListener('submit', async function (e) {
     e.preventDefault();
-    const unInput = document.getElementById('admin-username');
-    const un = unInput ? unInput.value.trim() : '';
-    const pw = passwordInput.value.trim();
-
-    if (!un || !pw) {
-      loginError.textContent = 'Please enter both username and password.';
-      loginError.classList.add('visible');
-      return;
-    }
+    const email = document.getElementById('admin-username').value.trim();
+    const pw = passwordInput.value;
+    if (!client) return;
+    if (!email || !pw) { loginMessage('Please enter both email and password.'); return; }
 
     loginBtn.disabled = true;
     loginBtn.textContent = 'Signing in…';
     loginError.classList.remove('visible');
-
     try {
-      const resp = await fetch(SIGN_IN_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ username: un, password: pw })
-      });
-
-      if (resp.ok) {
-        let data = {};
-        try { data = await resp.json(); } catch(e) {}
-        
-        const token = data.token || data.accessToken || data.jwt || (typeof data === 'string' ? data : null);
-        
-        if (token) {
-          sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
-          loginError.classList.remove('visible');
-          showAdminShell();
-        } else {
-          loginError.textContent = 'Sign in successful, but no token returned. Check API format.';
-          loginError.classList.add('visible');
-        }
-      } else {
-        const isAuthError = resp.status === 401 || resp.status === 403;
-        loginError.textContent = isAuthError ? 'Incorrect username or password.' : 'Server Error HTTP ' + resp.status;
-        loginError.classList.add('visible');
-      }
+      await client.au.signInWithEmailAndPassword(client.auth, email, pw);
     } catch (err) {
-      console.error('Sign-in API failed:', err);
-      loginError.textContent = 'Network error. Cannot reach API to sign in.';
-      loginError.classList.add('visible');
+      const c = err.code || '';
+      loginMessage(c.includes('network') ? 'No connection. Please check the internet.'
+        : c.includes('too-many') ? 'Too many attempts. Please wait a few minutes.'
+        : 'Incorrect email or password.');
     } finally {
       loginBtn.disabled = false;
       loginBtn.textContent = 'Sign In';
@@ -1025,13 +1029,15 @@
 
     navAdd.classList.remove('active');
     navManage.classList.remove('active');
+    navMessages.classList.remove('active');
+    messagesBox.style.display = 'none';
     fields.serialNumber.disabled = false;
     cancelEditBtn.style.display = 'none';
 
     if (mode === 'ADD') {
       navAdd.classList.add('active');
       pageTitle.innerHTML = '➕ Add Warranty Record';
-      pageDesc.textContent = 'Submit a new warranty registration into the backend system. All starred fields are required.';
+      pageDesc.textContent = 'Submit a new warranty registration. All starred fields are required.';
       listContainer.style.display = 'none';
       formContainer.style.display = 'block';
       deleteBtn.style.display = 'none';
@@ -1045,7 +1051,15 @@
       listContainer.style.display = 'block';
       formContainer.style.display = 'none';
       loadedSerialNumber = null;
-      loadAllRecords(); // fetch and display
+      if (allRecords) applyFilter(); else loadAllRecords();
+    } else if (mode === 'MESSAGES') {
+      navMessages.classList.add('active');
+      pageTitle.innerHTML = '✉️ Contact Messages';
+      pageDesc.textContent = 'Messages sent from the website contact form, newest first.';
+      listContainer.style.display = 'none';
+      formContainer.style.display = 'none';
+      messagesBox.style.display = 'block';
+      loadMessages();
     } else if (mode === 'EDIT') {
       navManage.classList.add('active'); // Still visually in manage section
       pageTitle.innerHTML = '✏️ Edit Warranty Record';
@@ -1064,6 +1078,10 @@
 
   navManage.addEventListener('click', function(e) {
     e.preventDefault(); setMode('MANAGE');
+  });
+
+  navMessages.addEventListener('click', function(e) {
+    e.preventDefault(); setMode('MESSAGES');
   });
 
   cancelEditBtn.addEventListener('click', function() {
@@ -1089,37 +1107,61 @@
   async function loadAllRecords() {
     warrantyTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 40px;"><span class="spinner" style="border-top-color:#1f6feb; border-width:3px; width:24px; height:24px;"></span></td></tr>';
     try {
-      const res = await fetch(`${API_BASE}/admin/warranty`, {
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer ' + getAdminToken()
-        }
-      });
-      if (!res.ok) throw new Error('API returned ' + res.status);
-      
-      allRecords = await res.json();
-      renderRecordsTable(allRecords);
+      const { db, fs } = client;
+      const snap = await fs.getDocs(fs.collection(db, 'warranty'));
+      allRecords = snap.docs.map(d => d.data());
+      applyFilter();
     } catch (err) {
       console.error(err);
-      warrantyTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--danger); padding: 20px;">Failed to load records. ${err.message}</td></tr>`;
+      warrantyTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--danger); padding: 20px;">Failed to load records. ${escapeHtml(errorText(err))}</td></tr>`;
       showToast('Failed to list records', 'error');
     }
   }
 
   btnRefreshList.addEventListener('click', loadAllRecords);
+  filterRecords.addEventListener('input', applyFilter);
 
-  filterRecords.addEventListener('input', function() {
+  function applyFilter() {
+    if (!allRecords) return;
     const q = filterRecords.value.toLowerCase().trim();
-    if (!q) {
-      renderRecordsTable(allRecords);
-      return;
+    renderRecordsTable(!q ? allRecords : allRecords.filter(r =>
+      ['serialNumber', 'companyName', 'productName'].some(k => (r[k] || '').toLowerCase().includes(q))));
+  }
+
+  /* ── CONTACT MESSAGES ───────────────────────────────── */
+
+  async function loadMessages() {
+    messagesBox.textContent = 'Loading…';
+    try {
+      const { db, fs } = client;
+      const snap = await fs.getDocs(fs.query(fs.collection(db, 'messages'), fs.orderBy('createdAt', 'desc'), fs.limit(100)));
+      messagesBox.innerHTML = snap.empty ? '<p>No messages yet.</p>' : snap.docs.map(d => {
+        const m = d.data();
+        return `<div class="form-card"><div class="form-card-header"><h3>${escapeHtml(m.subject || 'No subject')}</h3></div>
+          <div class="form-card-body">
+            <p><strong>${escapeHtml(m.name)}</strong> · ${escapeHtml(m.phone)} · ${escapeHtml(m.email)}</p>
+            <p class="hint">${escapeHtml(m.createdAt.toDate().toLocaleString('en-IN'))}</p>
+            <p style="white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0;">${escapeHtml(m.message)}</p>
+            <button type="button" class="btn-danger" data-msg="${escapeHtml(d.id)}">Delete</button>
+          </div></div>`;
+      }).join('');
+    } catch (err) {
+      messagesBox.textContent = 'Failed to load messages. ' + errorText(err);
     }
-    const filtered = allRecords.filter(r => 
-      (r.serialNumber || '').toLowerCase().includes(q) ||
-      (r.companyName || '').toLowerCase().includes(q) ||
-      (r.productName || '').toLowerCase().includes(q)
-    );
-    renderRecordsTable(filtered);
+  }
+
+  messagesBox.addEventListener('click', async function (e) {
+    const btn = e.target.closest('[data-msg]');
+    if (!btn || !confirm('Delete this message permanently?')) return;
+    btn.disabled = true;
+    try {
+      await client.fs.deleteDoc(client.fs.doc(client.db, 'messages', btn.dataset.msg));
+      btn.closest('.form-card').remove();
+      showToast('Message deleted.', 'success');
+    } catch (err) {
+      btn.disabled = false;
+      showToast('Failed to delete: ' + errorText(err), 'error');
+    }
   });
 
   function renderRecordsTable(records) {
@@ -1164,13 +1206,18 @@
     });
   }
 
-  function loadRecordIntoForm(data) {
+  async function loadRecordIntoForm(data) {
+    let invoice = '';
+    try {
+      const p = await client.fs.getDoc(client.fs.doc(client.db, 'warrantyPrivate', serialId(data.serialNumber)));
+      if (p.exists()) invoice = p.data().invoiceNumber;
+    } catch (err) { showToast('Could not open record: ' + errorText(err), 'error'); return; }
     setMode('EDIT');
     loadedSerialNumber = data.serialNumber;
     
     fields.serialNumber.value       = data.serialNumber || '';
     fields.serialNumber.disabled    = true; // cannot edit PK
-    fields.invoiceNumber.value      = data.invoiceNumber || '';
+    fields.invoiceNumber.value      = invoice;
     fields.productName.value        = data.productName || '';
     fields.companyName.value        = data.companyName || 'RACEKON INDUSTRIES PVT. LTD.';
     fields.purchaseDate.value       = formatHtmlDate(data.purchaseDate) || '';
@@ -1178,29 +1225,6 @@
     fields.dealer.value             = data.dealer || '';
     
     showToast('Record loaded for editing', 'success');
-  }
-
-  /* ── API STATUS CHECK ───────────────────────────────── */
-
-  async function checkApiStatus() {
-    statusDot.className = 'status-dot';
-    statusText.textContent = 'Checking API connectivity…';
-    try {
-      const resp = await fetch(WARRANTY_PING_API, {
-        method: 'GET',
-        headers: { 'Accept': 'application/json' },
-        signal: AbortSignal.timeout(5000)
-      });
-      if (resp.ok || resp.status === 404) {
-        statusDot.className = 'status-dot online';
-        statusText.textContent = 'API is reachable (' + API_BASE + ')';
-      } else {
-        throw new Error('HTTP ' + resp.status);
-      }
-    } catch (err) {
-      statusDot.className = 'status-dot offline';
-      statusText.textContent = 'API unreachable – working offline (' + API_BASE + ')';
-    }
   }
 
   /* ── VALIDATION ─────────────────────────────────────── */
@@ -1247,19 +1271,20 @@
 
   adminForm.addEventListener('submit', async function (e) {
     e.preventDefault();
-    console.log('Warranty form submission triggered in mode:', currentMode);
 
     try {
       if (!isLoggedIn()) { logout(); return; }
       if (!validateForm()) {
-        console.log('Validation failed: Missing required fields.');
         showToast('Please fill in all required fields.', 'error');
+        return;
+      }
+      if (fields.warrantyExpiryDate.value < fields.purchaseDate.value) {
+        showToast('Warranty expiry date is before the purchase date.', 'error');
         return;
       }
 
       const payload = {
         serialNumber:       fields.serialNumber.value.trim().toUpperCase(),
-        invoiceNumber:      fields.invoiceNumber.value.trim().toUpperCase(),
         productName:        fields.productName.value.trim(),
         companyName:        fields.companyName.value.trim(),
         purchaseDate:       toApiDate(fields.purchaseDate.value),
@@ -1274,42 +1299,31 @@
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner"></span> Saving…';
 
-      const method = currentMode === 'ADD' ? 'POST' : 'PUT';
-      // If EDIT, hit /admin/warranty/{serialNumber} or keep it at /admin/warranty using PUT.
-      // Usually REST updates use path variable for the resource.
-      const ep = currentMode === 'ADD' ? WARRANTY_CREATE_API : `${API_BASE}/admin/warranty/${encodeURIComponent(payload.serialNumber)}`;
-
-      console.log(`Sending ${method} Request to:`, ep);
-      const resp = await fetch(ep, {
-        method:  method,
-        headers: {
-          'Content-Type':  'application/json',
-          'Accept':        'application/json',
-          'Authorization': 'Bearer ' + getAdminToken(),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      console.log('API Response status:', resp.status);
-      let respData = {};
-      try { respData = await resp.json(); } catch (parseErr) {}
-
-      if (resp.ok || resp.status === 201) {
-        showToast(`✅ Record ${currentMode === 'ADD' ? 'created' : 'updated'} successfully!`, 'success');
-        if (currentMode === 'ADD') {
-          adminForm.reset();
-          fields.companyName.value = 'RACEKON INDUSTRIES PVT. LTD.';
-        } else {
-          setMode('MANAGE'); // Go back to list on success
+      const { db, fs } = client;
+      const id = serialId(payload.serialNumber);
+      const ref = fs.doc(db, 'warranty', id);
+      const adding = currentMode === 'ADD';
+      const invoiceNumber = fields.invoiceNumber.value.trim().toUpperCase();
+      await fs.runTransaction(db, async function (tx) {
+        if (adding && (await tx.get(ref)).exists()) {
+          throw new Error('This serial number already exists. Edit it from Manage Records.');
         }
+        tx.set(ref, payload);
+        tx.set(fs.doc(db, 'warrantyPrivate', id), { invoiceNumber: invoiceNumber });
+      });
+      if (allRecords) {
+        allRecords = allRecords.filter(r => r.serialNumber !== payload.serialNumber).concat(payload);
+      }
+      showToast(`Record ${adding ? 'created' : 'updated'} successfully!`, 'success');
+      if (adding) {
+        adminForm.reset();
+        fields.companyName.value = 'RACEKON INDUSTRIES PVT. LTD.';
       } else {
-        throw new Error(respData.message || 'Server error ' + resp.status);
+        setMode('MANAGE');
       }
     } catch (err) {
       console.error('Submission error caught:', err);
-      const isNetwork = err instanceof TypeError;
-      const msg = isNetwork ? 'Network error – API unreachable.' : err.message;
-      showToast('❌ ' + msg, 'error');
+      showToast(errorText(err), 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = currentMode === 'ADD' ? '<span>✅</span> Submit Warranty Record' : '<span>🔄</span> Update Record';
@@ -1334,27 +1348,16 @@
     }
 
     try {
-      const ep = `${API_BASE}/admin/warranty/${encodeURIComponent(sn)}`;
-      const resp = await fetch(ep, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': 'Bearer ' + getAdminToken()
-        }
-      });
-
-      if (resp.ok) {
-        showToast('✅ Record deleted.', 'success');
-        if (isEditForm) {
-          setMode('MANAGE'); // Go back to list if deleted from within edit form
-        } else {
-          loadAllRecords(); // Refresh list if deleted directly from list
-        }
-      } else {
-        throw new Error('Server returned ' + resp.status);
-      }
+      const { db, fs } = client;
+      const batch = fs.writeBatch(db);
+      batch.delete(fs.doc(db, 'warranty', serialId(sn)));
+      batch.delete(fs.doc(db, 'warrantyPrivate', serialId(sn)));
+      await batch.commit();
+      if (allRecords) allRecords = allRecords.filter(r => r.serialNumber !== sn);
+      showToast('Record deleted.', 'success');
+      if (isEditForm) setMode('MANAGE'); else applyFilter();
     } catch (err) {
-      const msg = (err instanceof TypeError) ? 'Network error' : err.message;
-      showToast('❌ Failed to delete: ' + msg, 'error');
+      showToast('Failed to delete: ' + errorText(err), 'error');
     } finally {
       if (isEditForm) {
         deleteBtn.disabled = false;
@@ -1371,7 +1374,7 @@
         adminForm.reset();
         fields.companyName.value = 'RACEKON INDUSTRIES PVT. LTD.';
       } else {
-        formContainer.style.display = 'none';
+        setMode('MANAGE');
       }
       resetErrors();
     }

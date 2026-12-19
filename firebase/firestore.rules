@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function staff() {
+      return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data;
+    }
+    function isStaff() {
+      return request.auth != null && staff().active == true && staff().role in ['owner', 'supervisor'];
+    }
+    function isOwner() {
+      return request.auth != null && staff().active == true && staff().role == 'owner';
+    }
+    function text(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+    // Calendar day in India (UTC+5:30).
+    function indiaDay(t) {
+      return (t + duration.value(330, 'm')).date();
+    }
+
+    // Who has access. Changed only from the Firebase console or setup script, never from the website.
+    match /staff/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Daily production sheets.
+    function validSheet(d) {
+      return d.keys().hasOnly(['dept', 'date', 'time', 'prod', 'rows',
+            'createdBy', 'createdByName', 'createdAt', 'updatedBy', 'updatedByName', 'updatedAt'])
+        && text(d.dept, 1, 100) && text(d.prod, 1, 150) && text(d.time, 0, 5)
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.rows is list && d.rows.size() >= 1 && d.rows.size() <= 200
+        && d.updatedBy == request.auth.uid && d.updatedByName == staff().name
+        && d.updatedAt == request.time;
+    }
+    match /entries/{id} {
+      allow read: if isStaff();
+      allow create: if isStaff() && validSheet(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdByName == staff().name
+        && request.resource.data.createdAt == request.time;
+      allow update: if isStaff() && validSheet(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdByName == resource.data.createdByName
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (isOwner() || indiaDay(resource.data.createdAt) == indiaDay(request.time));
+      allow delete: if isOwner();
+    }
+
+    // Public warranty lookup: one known serial at a time. Listing is owner only.
+    match /warranty/{id} {
+      allow get: if true;
+      allow list, delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['serialNumber', 'productName', 'companyName',
+             'purchaseDate', 'warrantyExpiryDate', 'dealer'])
+        && text(request.resource.data.serialNumber, 1, 100)
+        && text(request.resource.data.productName, 1, 200)
+        && text(request.resource.data.companyName, 1, 200)
+        && text(request.resource.data.purchaseDate, 10, 10)
+        && text(request.resource.data.warrantyExpiryDate, 10, 10)
+        && text(request.resource.data.get('dealer', ''), 0, 200);
+    }
+    // Invoice numbers stay out of the public record.
+    match /warrantyPrivate/{id} {
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['invoiceNumber'])
+        && text(request.resource.data.invoiceNumber, 1, 100);
+    }
+
+    // Contact form: anyone can send, only the owner can read or delete.
+    match /messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'subject', 'message', 'createdAt'])
+        && text(request.resource.data.name, 1, 100)
+        && text(request.resource.data.email, 3, 200)
+        && text(request.resource.data.phone, 1, 40)
+        && text(request.resource.data.subject, 0, 200)
+        && text(request.resource.data.message, 1, 3000)
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isOwner();
+    }
+  }
+}
