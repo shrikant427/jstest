@@ -23,7 +23,7 @@ Opens from "Employee Login" in the site menu. English UI, styled with `productio
 ### Requirements
 - Sheet header: Department, Date, Time, Product.
 - Rows: Worker name, Qty 1 to Qty 4, Total (sum of the four), Performance flag, Remark (for example "Produced extra", "Produced less").
-- Worker name suggestions are per department and come from past sheets. There are no master lists.
+- Worker name and product suggestions are per department and come from past sheets. There are no master lists.
 - Must work on mobile and computer.
 - Reports: send on WhatsApp, copy as text, or download as PDF (html2canvas + jsPDF from jsDelivr with SRI, loaded only when the button is pressed).
 

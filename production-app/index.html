@@ -186,8 +186,8 @@ const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7
 
 const MAX=1000; // most sheets loaded for one report
 let C=null,me=null,uid=null,entries=new Map(),loaded=false,stop=null;
-// Worker suggestions are kept per department, so each department sees only its own workers.
-const hints={dept:new Set(),prod:new Set(),n:new Map()};
+// Worker and product suggestions are kept per department, so each department sees only its own.
+const hints={dept:new Set(),prod:new Map(),n:new Map()};
 const dKey=s=>String(s||'').trim().toLowerCase();
 const isOwner=()=>me?.role==='owner';
 const indiaDay=ms=>new Date(ms+198e5).toISOString().slice(0,10);
@@ -306,11 +306,12 @@ ${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td>${Q.map(k=>`<td class="n">${qtH(r,k
 </tbody></table>
 <div class="cf"><span>Total <b>${r1(F.sum)}</b> · Average <b>${r1(F.avg)}</b><br><small class="note">Saved by: ${esc(e.createdByName)}${e.updatedBy!==e.createdBy?' · Edited by: '+esc(e.updatedByName):''}</small></span><span class="btns" style="margin:0">${canEdit(e)?`<button class="b" data-open="${esc(id)}">Edit</button>`:''}${isOwner()?`<button class="b d" data-rm="${esc(id)}">Delete</button>`:''}</span></div></div>`}).join('');
 }
-function addHints(e){hints.dept.add(e.dept);hints.prod.add(e.prod);const k=dKey(e.dept);
-  if(!hints.n.has(k))hints.n.set(k,new Set());e.rows.forEach(r=>r.n&&hints.n.get(k).add(r.n))}
+function addHints(e){hints.dept.add(e.dept);const k=dKey(e.dept);
+  for(const m of[hints.n,hints.prod])if(!m.has(k))m.set(k,new Set());
+  if(e.prod)hints.prod.get(k).add(e.prod);e.rows.forEach(r=>r.n&&hints.n.get(k).add(r.n))}
 const opt=s=>[...(s||[])].sort().map(v=>`<option value="${esc(v)}">`).join('');
-function drawNames(){$('dlName').innerHTML=opt(hints.n.get(dKey(cur.dept)))}
-function drawHints(){$('dlDept').innerHTML=opt(hints.dept);$('dlProd').innerHTML=opt(hints.prod);drawNames()}
+function drawNames(){const k=dKey(cur.dept);$('dlName').innerHTML=opt(hints.n.get(k));$('dlProd').innerHTML=opt(hints.prod.get(k))}
+function drawHints(){$('dlDept').innerHTML=opt(hints.dept);drawNames()}
 $('list').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),r=e.target.closest('[data-rm]');if(o)openEntry(o.dataset.open);if(r)askDel(r.dataset.rm)});
 $('rDate').addEventListener('change',()=>{if($('rTo').value<$('rDate').value)$('rTo').value=$('rDate').value;watch()});$('rTo').addEventListener('change',()=>{if($('rTo').value<$('rDate').value)$('rDate').value=$('rTo').value;watch()});$('rDept').addEventListener('input',drawList);
 
