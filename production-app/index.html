@@ -129,7 +129,6 @@ td.n{font-variant-numeric:tabular-nums}
 <div class="head">
 <div class="wide"><label for="dept">Department</label><input id="dept" list="dlDept" placeholder="e.g. Cutting"></div>
 <div><label for="date">Date</label><input id="date" type="date"></div>
-<div><label for="time">Time</label><input id="time" type="time"></div>
 <div class="wide"><label for="prod">Product</label><input id="prod" list="dlProd" placeholder="e.g. Bolt 10mm"></div>
 </div>
 <div class="cols"><span>Worker name</span><span>Qty 1</span><span>Qty 2</span><span>Qty 3</span><span>Qty 4</span><span style="text-align:center">Total</span><span>Performance</span><span>Remark</span><span></span></div>
@@ -177,7 +176,6 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const fmtD=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -199,7 +197,7 @@ const hasData=r=>r.n.trim()!==''||Q.some(k=>qv(r,k)!=='');
 const rowTot=r=>Q.reduce((s,k)=>s+num(r[k]),0);
 const strRow=r=>({n:r.n||'',a:qv(r,'a'),b:qv(r,'b'),c:qv(r,'c'),d:qv(r,'d'),r:r.r||''});
 let cur=blank();
-function blank(){return{id:newId(),dept:'',date:today(),time:now(),prod:'',rows:[emptyRow(),emptyRow(),emptyRow()]}}
+function blank(){return{id:newId(),dept:'',date:today(),time:'',prod:'',rows:[emptyRow(),emptyRow(),emptyRow()]}}
 
 function flags(rows){
   const tots=rows.map(rowTot);
@@ -230,7 +228,7 @@ function rowH(r,i){return `<div class="row" data-i="${i}">
 <button class="x" data-del="${i}" aria-label="Remove this row">×</button></div>`}
 
 function drawRows(){$('rows').innerHTML=cur.rows.map(rowH).join('');calc()}
-function drawHead(){drawNames();$('dept').value=cur.dept;$('date').value=cur.date;$('time').value=cur.time;$('prod').value=cur.prod;$('del').hidden=!(isOwner()&&cur.saved)}
+function drawHead(){drawNames();$('dept').value=cur.dept;$('date').value=cur.date;$('prod').value=cur.prod;$('del').hidden=!(isOwner()&&cur.saved)}
 function calc(){
   const F=flags(cur.rows);
   cur.rows.forEach((r,i)=>{const t=$('t'+i),f=$('f'+i);if(t)t.textContent=r1(F.tots[i]);if(f)f.innerHTML=tagH(F.f[i])});
@@ -245,7 +243,7 @@ function dropDraft(){try{localStorage.removeItem(DK)}catch(e){}}
 
 $('rows').addEventListener('input',e=>{const el=e.target,row=el.closest('.row');if(!row||!el.dataset.k)return;cur.rows[+row.dataset.i][el.dataset.k]=el.value;calc()});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;cur.rows.splice(+b.dataset.del,1);if(!cur.rows.length)cur.rows.push(emptyRow());drawRows()});
-for(const k of['dept','date','time','prod'])$(k).addEventListener('input',e=>{cur[k]=e.target.value;snap();if(k==='dept')drawNames()});
+for(const k of['dept','date','prod'])$(k).addEventListener('input',e=>{cur[k]=e.target.value;snap();if(k==='dept')drawNames()});
 $('add').onclick=()=>{cur.rows.push(emptyRow());drawRows();$('n'+(cur.rows.length-1)).focus()};
 $('new').onclick=()=>{const d=cur.dept;dropDraft();cur=blank();cur.dept=d;drawHead();drawRows();say('msg','')};
 
@@ -257,7 +255,7 @@ async function save(){
   if(!rows.length){say('msg','Please enter at least one worker.','err');return}
   if(rows.length>200){say('msg','One sheet can have up to 200 workers.','err');return}
   const {fs,db}=C,sheet=cur,ref=fs.doc(db,'entries',sheet.id),t=fs.serverTimestamp();
-  const body={dept:sheet.dept.trim().slice(0,100),date:sheet.date||today(),time:sheet.time,prod:sheet.prod.trim().slice(0,150),rows,updatedBy:uid,updatedByName:me.name,updatedAt:t};
+  const body={dept:sheet.dept.trim().slice(0,100),date:sheet.date||today(),time:sheet.time||'',prod:sheet.prod.trim().slice(0,150),rows,updatedBy:uid,updatedByName:me.name,updatedAt:t};
   const wasSaved=sheet.saved;
   $('save').disabled=true;say('msg','Saving…');
   const p=wasSaved?fs.updateDoc(ref,body):fs.setDoc(ref,{...body,createdBy:uid,createdByName:me.name,createdAt:t});
@@ -284,13 +282,13 @@ $('dlgY').onclick=async()=>{const id=pendingDel;$('dlg').classList.remove('on');
 $('del').onclick=()=>askDel(cur.id);
 
 function visible(){const dp=$('rDept').value.trim().toLowerCase();
-  return[...entries].filter(([,e])=>(!dp||e.dept.toLowerCase()===dp)).sort((a,b)=>(a[1].date+a[1].dept+a[1].time).localeCompare(b[1].date+b[1].dept+b[1].time))}
+  return[...entries].filter(([,e])=>(!dp||e.dept.toLowerCase()===dp)).sort((a,b)=>(a[1].date+a[1].dept+(a[1].time||'')).localeCompare(b[1].date+b[1].dept+(b[1].time||'')))}
 
 function drawList(){
   const L=visible();
   if(!L.length){$('list').innerHTML=`<p class="note" style="font-size:16px">${loaded?'No entries for these dates.':'Loading…'}</p>`;}
   else $('list').innerHTML=L.map(([id,e])=>{const F=flags(e.rows.map(strRow));
-  return `<div class="card"><div class="ch"><h2>${esc(e.prod)}</h2><small>${esc(e.dept)} · ${esc(fmtD(e.date))} ${esc(e.time||'')}</small></div>
+  return `<div class="card"><div class="ch"><h2>${esc(e.prod)}</h2><small>${esc(e.dept)} · ${esc(fmtD(e.date))}</small></div>
 <table class="rep"><thead><tr><th>Worker</th><th>Qty 1</th><th>Qty 2</th><th>Qty 3</th><th>Qty 4</th><th>Total</th><th>Performance</th><th>Remark</th></tr></thead><tbody>
 ${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td>${Q.map(k=>`<td class="n">${esc(r[k])}</td>`).join('')}<td class="n"><b>${r1(F.tots[i])}</b></td><td>${tagH(F.f[i])}</td><td>${esc(r.r)}</td></tr>`).join('')}
 </tbody></table>
@@ -306,7 +304,7 @@ $('rDate').addEventListener('change',()=>{if($('rTo').value<$('rDate').value)$('
 
 function reportText(){
   return visible().map(([,e])=>{const F=flags(e.rows.map(strRow));
-    return `*${e.prod}* — ${e.dept} — ${fmtD(e.date)} ${e.time||''}\n`+e.rows.map((r,i)=>`${r.n}: ${Q.map(k=>num(r[k])).join(' + ')} = ${r1(F.tots[i])}${F.f[i]?' ('+F.f[i][1]+')':''}${r.r?' — '+r.r:''}`).join('\n')+`\nTotal: ${r1(F.sum)}, Average: ${r1(F.avg)}`}).join('\n\n')}
+    return `*${e.prod}* — ${e.dept} — ${fmtD(e.date)}\n`+e.rows.map((r,i)=>`${r.n}: ${Q.map(k=>num(r[k])).join(' + ')} = ${r1(F.tots[i])}${F.f[i]?' ('+F.f[i][1]+')':''}${r.r?' — '+r.r:''}`).join('\n')+`\nTotal: ${r1(F.sum)}, Average: ${r1(F.avg)}`}).join('\n\n')}
 const EMPTY='No entries for these dates.';
 async function copy(txt,ok){try{await navigator.clipboard.writeText(txt);say('rMsg',ok,'ok')}catch(e){say('rMsg','Could not copy.','err')}}
 $('copyAll').onclick=()=>{const t=reportText();if(!t)return say('rMsg',EMPTY,'err');copy(t,'Copied. You can paste it in WhatsApp.')};
@@ -324,7 +322,7 @@ let libsP=null;
 const loadLibs=()=>libsP??=Promise.all(LIBS.map(([src,sri])=>new Promise((ok,no)=>{
   const s=document.createElement('script');s.src=src;s.integrity=sri;s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{libsP=null;no(new Error('lib'))};document.head.append(s)})));
 function pdfSheet(e){const F=flags(e.rows.map(strRow));
-  return `<div class="pc"><h3>${esc(e.prod)}</h3><div class="pm">${esc(e.dept)} · ${esc(fmtD(e.date))} ${esc(e.time||'')} · Saved by ${esc(e.createdByName)}</div>
+  return `<div class="pc"><h3>${esc(e.prod)}</h3><div class="pm">${esc(e.dept)} · ${esc(fmtD(e.date))} · Saved by ${esc(e.createdByName)}</div>
 <table><thead><tr><th>Worker</th><th class="n">Qty 1</th><th class="n">Qty 2</th><th class="n">Qty 3</th><th class="n">Qty 4</th><th class="n">Total</th><th>Performance</th><th>Remark</th></tr></thead><tbody>
 ${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td>${Q.map(k=>`<td class="n">${esc(r[k])}</td>`).join('')}<td class="n"><b>${r1(F.tots[i])}</b></td><td>${F.f[i]?F.f[i][1]:''}</td><td>${esc(r.r)}</td></tr>`).join('')}
 <tr class="tf"><td colspan="5">Total · Average ${r1(F.avg)}</td><td class="n">${r1(F.sum)}</td><td colspan="2"></td></tr></tbody></table></div>`}
