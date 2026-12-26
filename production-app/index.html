@@ -18,10 +18,12 @@ nav button{background:none;border:0;border-bottom:3px solid transparent;margin-b
 nav button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
 .sec{display:none}.sec.on{display:block}
 .head{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;background:var(--zone);padding:14px;border-radius:12px}
-.cols,.row{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,.8fr)) minmax(0,.9fr) minmax(0,1.5fr) minmax(0,1.5fr) 44px;gap:8px;align-items:center}
+.cols,.row{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1.25fr)) minmax(0,.55fr) minmax(0,1.05fr) minmax(0,1.1fr) 40px;gap:8px;align-items:center}
 .cols{font-size:13px;color:var(--mute);font-weight:600;padding:14px 4px 6px;border-bottom:2px solid var(--ink)}
 .row{padding:8px 4px;border-bottom:1px solid var(--line)}
 .row input{margin:0}
+.qt{display:grid;gap:4px}.qt input[type=time]{font-size:13px;padding:6px 6px;min-height:38px;color:var(--mute)}
+.tm{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .tot{font:600 22px var(--font);text-align:center}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:4px 9px;border-radius:99px;white-space:nowrap}
 .t-low{background:var(--redbg);color:var(--red)}.t-high{background:var(--grnbg);color:var(--grn)}.t-top{background:var(--goldbg);color:var(--gold)}.t-mid{background:#dde5ec;color:var(--mute)}
@@ -51,7 +53,7 @@ td.n{font-variant-numeric:tabular-nums}
 .dlg>div{background:var(--bg);border-radius:14px;padding:20px;max-width:380px;width:100%}
 @media(max-width:700px){
  .cols{display:none}
- .row{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(44px,auto);grid-template-areas:"n n n n x" "a b c d t" "f f f f f" "r r r r r";background:var(--zone);border:0;border-radius:12px;margin-top:10px;padding:12px}
+ .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(44px,auto);grid-template-areas:"n n x" "a b t" "c d ." "f f f" "r r r";background:var(--zone);border:0;border-radius:12px;margin-top:10px;padding:12px}
  .row .nm{grid-area:n}.row .q1{grid-area:a}.row .q2{grid-area:b}.row .q3{grid-area:c}.row .q4{grid-area:d}.row .tw{grid-area:t}.row .fl{grid-area:f}.row .rm{grid-area:r}.row .x{grid-area:x}
  .ml{display:block;font-size:12px;color:var(--mute);font-weight:600}
  .tot{text-align:start}
@@ -75,6 +77,7 @@ td.n{font-variant-numeric:tabular-nums}
  .rep,.rep tbody{display:block}
  .rep tr{display:grid;grid-template-columns:auto auto auto auto minmax(0,1fr);grid-template-areas:"w w w w t" "a b c d ." "f f f f f" "r r r r r";gap:4px 14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
  .rep td{border:0;padding:0}
+ .rep .tm{display:inline;margin-left:4px}
  .rep td:empty{display:none}
  .rep td:nth-child(1){grid-area:w;font-weight:600}
  .rep td:nth-child(2){grid-area:a}.rep td:nth-child(3){grid-area:b}.rep td:nth-child(4){grid-area:c}.rep td:nth-child(5){grid-area:d}
@@ -98,6 +101,7 @@ td.n{font-variant-numeric:tabular-nums}
 #pdfBox th,#pdfBox td{border:1px solid #c9d2db;padding:4px 6px;text-align:left}
 #pdfBox th{background:#f0f4f8;font-size:12px}
 #pdfBox td.n,#pdfBox th.n{text-align:right;font-variant-numeric:tabular-nums}
+#pdfBox .tm{font-size:11px}
 #pdfBox .tf td{font-weight:600;background:#f7f9fb}
 #pdfBox .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #192730;padding-bottom:8px;margin-bottom:12px}
 #pdfBox .top b{font-size:20px}
@@ -131,7 +135,7 @@ td.n{font-variant-numeric:tabular-nums}
 <div><label for="date">Date</label><input id="date" type="date"></div>
 <div class="wide"><label for="prod">Product</label><input id="prod" list="dlProd" placeholder="e.g. Bolt 10mm"></div>
 </div>
-<div class="cols"><span>Worker name</span><span>Qty 1</span><span>Qty 2</span><span>Qty 3</span><span>Qty 4</span><span style="text-align:center">Total</span><span>Performance</span><span>Remark</span><span></span></div>
+<div class="cols"><span>Worker name</span><span>Qty 1 · Time</span><span>Qty 2 · Time</span><span>Qty 3 · Time</span><span>Qty 4 · Time</span><span style="text-align:center">Total</span><span>Performance</span><span>Remark</span><span></span></div>
 <div id="rows"></div>
 <div class="btns"><button class="b" id="add">+ Add worker</button></div>
 <div class="sum">
@@ -191,11 +195,16 @@ const indiaDay=ms=>new Date(ms+198e5).toISOString().slice(0,10);
 const canEdit=e=>isOwner()||!e.createdAt||indiaDay(e.createdAt.toMillis())===indiaDay(Date.now());
 // Each worker row has four quantities. Sheets saved before Qty 3 and Qty 4 existed have only a and b.
 const Q=['a','b','c','d'];
-const emptyRow=()=>({n:'',a:'',b:'',c:'',d:'',r:''});
+// Each quantity has its own time (ta-td), when that material was received.
+const T={a:'ta',b:'tb',c:'tc',d:'td'};
+const emptyRow=()=>({n:'',a:'',b:'',c:'',d:'',ta:'',tb:'',tc:'',td:'',r:''});
 const qv=(r,k)=>r[k]==null?'':String(r[k]);
 const hasData=r=>r.n.trim()!==''||Q.some(k=>qv(r,k)!=='');
 const rowTot=r=>Q.reduce((s,k)=>s+num(r[k]),0);
-const strRow=r=>({n:r.n||'',a:qv(r,'a'),b:qv(r,'b'),c:qv(r,'c'),d:qv(r,'d'),r:r.r||''});
+const strRow=r=>({n:r.n||'',a:qv(r,'a'),b:qv(r,'b'),c:qv(r,'c'),d:qv(r,'d'),ta:r.ta||'',tb:r.tb||'',tc:r.tc||'',td:r.td||'',r:r.r||''});
+const pad2=n=>String(n).padStart(2,'0');
+const nowHM=()=>{const d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const qtH=(r,k)=>esc(r[k])+(r[T[k]]?`<small class="tm">${esc(r[T[k]])}</small>`:'');
 let cur=blank();
 function blank(){return{id:newId(),dept:'',date:today(),time:'',prod:'',rows:[emptyRow(),emptyRow(),emptyRow()]}}
 
@@ -218,10 +227,10 @@ const r1=v=>Math.round(v*10)/10;
 
 function rowH(r,i){return `<div class="row" data-i="${i}">
 <div class="nm"><span class="ml">Worker name</span><input id="n${i}" data-k="n" list="dlName" value="${esc(r.n)}" placeholder="Name" aria-label="Worker name"></div>
-<div class="q1"><span class="ml">Qty 1</span><input id="a${i}" data-k="a" type="number" inputmode="decimal" min="0" value="${esc(r.a)}" aria-label="Qty 1"></div>
-<div class="q2"><span class="ml">Qty 2</span><input id="b${i}" data-k="b" type="number" inputmode="decimal" min="0" value="${esc(r.b)}" aria-label="Qty 2"></div>
-<div class="q3"><span class="ml">Qty 3</span><input id="c${i}" data-k="c" type="number" inputmode="decimal" min="0" value="${esc(r.c)}" aria-label="Qty 3"></div>
-<div class="q4"><span class="ml">Qty 4</span><input id="d${i}" data-k="d" type="number" inputmode="decimal" min="0" value="${esc(r.d)}" aria-label="Qty 4"></div>
+<div class="q1 qt"><span class="ml">Qty 1</span><input id="a${i}" data-k="a" type="number" inputmode="decimal" min="0" value="${esc(r.a)}" aria-label="Qty 1"><input id="ta${i}" data-k="ta" type="time" value="${esc(r.ta)}" aria-label="Qty 1 time"></div>
+<div class="q2 qt"><span class="ml">Qty 2</span><input id="b${i}" data-k="b" type="number" inputmode="decimal" min="0" value="${esc(r.b)}" aria-label="Qty 2"><input id="tb${i}" data-k="tb" type="time" value="${esc(r.tb)}" aria-label="Qty 2 time"></div>
+<div class="q3 qt"><span class="ml">Qty 3</span><input id="c${i}" data-k="c" type="number" inputmode="decimal" min="0" value="${esc(r.c)}" aria-label="Qty 3"><input id="tc${i}" data-k="tc" type="time" value="${esc(r.tc)}" aria-label="Qty 3 time"></div>
+<div class="q4 qt"><span class="ml">Qty 4</span><input id="d${i}" data-k="d" type="number" inputmode="decimal" min="0" value="${esc(r.d)}" aria-label="Qty 4"><input id="td${i}" data-k="td" type="time" value="${esc(r.td)}" aria-label="Qty 4 time"></div>
 <div class="tw"><span class="ml">Total</span><div class="tot" id="t${i}">0</div></div>
 <div class="fl" id="f${i}"></div>
 <div class="rm"><input id="r${i}" data-k="r" list="dlRem" value="${esc(r.r)}" placeholder="Remark" aria-label="Remark"></div>
@@ -241,7 +250,10 @@ const DK='prodDraft.v2';
 function snap(){try{if(uid&&!cur.saved)localStorage.setItem(DK,JSON.stringify({uid,cur}))}catch(e){}}
 function dropDraft(){try{localStorage.removeItem(DK)}catch(e){}}
 
-$('rows').addEventListener('input',e=>{const el=e.target,row=el.closest('.row');if(!row||!el.dataset.k)return;cur.rows[+row.dataset.i][el.dataset.k]=el.value;calc()});
+$('rows').addEventListener('input',e=>{const el=e.target,row=el.closest('.row');if(!row||!el.dataset.k)return;const rw=cur.rows[+row.dataset.i];rw[el.dataset.k]=el.value;
+  // Typing a quantity fills in the current time, which can then be changed.
+  const tk=T[el.dataset.k];if(tk&&el.value!==''&&!rw[tk]){rw[tk]=nowHM();const ti=$(tk+row.dataset.i);if(ti)ti.value=rw[tk]}
+  calc()});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;cur.rows.splice(+b.dataset.del,1);if(!cur.rows.length)cur.rows.push(emptyRow());drawRows()});
 for(const k of['dept','date','prod'])$(k).addEventListener('input',e=>{cur[k]=e.target.value;snap();if(k==='dept')drawNames()});
 $('add').onclick=()=>{cur.rows.push(emptyRow());drawRows();$('n'+(cur.rows.length-1)).focus()};
@@ -251,7 +263,7 @@ function say(id,t,c){const m=$(id);m.textContent=t;m.className='msg '+(c||'')}
 
 async function save(){
   if(!cur.dept.trim()||!cur.prod.trim()){say('msg','Please enter the department and product.','err');return}
-  const rows=cur.rows.filter(hasData).map(r=>({n:r.n.trim(),a:num(r.a),b:num(r.b),c:num(r.c),d:num(r.d),r:r.r.trim()}));
+  const rows=cur.rows.filter(hasData).map(r=>({n:r.n.trim(),a:num(r.a),b:num(r.b),c:num(r.c),d:num(r.d),ta:r.ta||'',tb:r.tb||'',tc:r.tc||'',td:r.td||'',r:r.r.trim()}));
   if(!rows.length){say('msg','Please enter at least one worker.','err');return}
   if(rows.length>200){say('msg','One sheet can have up to 200 workers.','err');return}
   const {fs,db}=C,sheet=cur,ref=fs.doc(db,'entries',sheet.id),t=fs.serverTimestamp();
@@ -290,7 +302,7 @@ function drawList(){
   else $('list').innerHTML=L.map(([id,e])=>{const F=flags(e.rows.map(strRow));
   return `<div class="card"><div class="ch"><h2>${esc(e.prod)}</h2><small>${esc(e.dept)} · ${esc(fmtD(e.date))}</small></div>
 <table class="rep"><thead><tr><th>Worker</th><th>Qty 1</th><th>Qty 2</th><th>Qty 3</th><th>Qty 4</th><th>Total</th><th>Performance</th><th>Remark</th></tr></thead><tbody>
-${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td>${Q.map(k=>`<td class="n">${esc(r[k])}</td>`).join('')}<td class="n"><b>${r1(F.tots[i])}</b></td><td>${tagH(F.f[i])}</td><td>${esc(r.r)}</td></tr>`).join('')}
+${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td>${Q.map(k=>`<td class="n">${qtH(r,k)}</td>`).join('')}<td class="n"><b>${r1(F.tots[i])}</b></td><td>${tagH(F.f[i])}</td><td>${esc(r.r)}</td></tr>`).join('')}
 </tbody></table>
 <div class="cf"><span>Total <b>${r1(F.sum)}</b> · Average <b>${r1(F.avg)}</b><br><small class="note">Saved by: ${esc(e.createdByName)}${e.updatedBy!==e.createdBy?' · Edited by: '+esc(e.updatedByName):''}</small></span><span class="btns" style="margin:0">${canEdit(e)?`<button class="b" data-open="${esc(id)}">Edit</button>`:''}${isOwner()?`<button class="b d" data-rm="${esc(id)}">Delete</button>`:''}</span></div></div>`}).join('');
 }
@@ -304,7 +316,7 @@ $('rDate').addEventListener('change',()=>{if($('rTo').value<$('rDate').value)$('
 
 function reportText(){
   return visible().map(([,e])=>{const F=flags(e.rows.map(strRow));
-    return `*${e.prod}* — ${e.dept} — ${fmtD(e.date)}\n`+e.rows.map((r,i)=>`${r.n}: ${Q.map(k=>num(r[k])).join(' + ')} = ${r1(F.tots[i])}${F.f[i]?' ('+F.f[i][1]+')':''}${r.r?' — '+r.r:''}`).join('\n')+`\nTotal: ${r1(F.sum)}, Average: ${r1(F.avg)}`}).join('\n\n')}
+    return `*${e.prod}* — ${e.dept} — ${fmtD(e.date)}\n`+e.rows.map((r,i)=>`${r.n}: ${Q.map(k=>num(r[k])+(r[T[k]]?' ('+r[T[k]]+')':'')).join(' + ')} = ${r1(F.tots[i])}${F.f[i]?' ('+F.f[i][1]+')':''}${r.r?' — '+r.r:''}`).join('\n')+`\nTotal: ${r1(F.sum)}, Average: ${r1(F.avg)}`}).join('\n\n')}
 const EMPTY='No entries for these dates.';
 async function copy(txt,ok){try{await navigator.clipboard.writeText(txt);say('rMsg',ok,'ok')}catch(e){say('rMsg','Could not copy.','err')}}
 $('copyAll').onclick=()=>{const t=reportText();if(!t)return say('rMsg',EMPTY,'err');copy(t,'Copied. You can paste it in WhatsApp.')};
@@ -324,7 +336,7 @@ const loadLibs=()=>libsP??=Promise.all(LIBS.map(([src,sri])=>new Promise((ok,no)
 function pdfSheet(e){const F=flags(e.rows.map(strRow));
   return `<div class="pc"><h3>${esc(e.prod)}</h3><div class="pm">${esc(e.dept)} · ${esc(fmtD(e.date))} · Saved by ${esc(e.createdByName)}</div>
 <table><thead><tr><th>Worker</th><th class="n">Qty 1</th><th class="n">Qty 2</th><th class="n">Qty 3</th><th class="n">Qty 4</th><th class="n">Total</th><th>Performance</th><th>Remark</th></tr></thead><tbody>
-${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td>${Q.map(k=>`<td class="n">${esc(r[k])}</td>`).join('')}<td class="n"><b>${r1(F.tots[i])}</b></td><td>${F.f[i]?F.f[i][1]:''}</td><td>${esc(r.r)}</td></tr>`).join('')}
+${e.rows.map((r,i)=>`<tr><td>${esc(r.n)}</td>${Q.map(k=>`<td class="n">${qtH(r,k)}</td>`).join('')}<td class="n"><b>${r1(F.tots[i])}</b></td><td>${F.f[i]?F.f[i][1]:''}</td><td>${esc(r.r)}</td></tr>`).join('')}
 <tr class="tf"><td colspan="5">Total · Average ${r1(F.avg)}</td><td class="n">${r1(F.sum)}</td><td colspan="2"></td></tr></tbody></table></div>`}
 $('pdf').onclick=async()=>{
   const L=visible();if(!L.length)return say('rMsg',EMPTY,'err');
